@@ -27605,6 +27605,13 @@
           "query": {
             "type": "string"
           },
+          "return_documents": {
+            "description": "Whether each result echoes its document (Cohere, Jina, SiliconFlow).",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
           "top_n": {
             "format": "int64",
             "type": [
@@ -64846,6 +64853,34 @@
           }
         ]
       },
+      "Output_RerankBilledUnits": {
+        "additionalProperties": true,
+        "description": "Cohere's `meta.billed_units`.",
+        "properties": {
+          "input_tokens": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "output_tokens": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "search_units": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
       "Output_RerankDocument": {
         "additionalProperties": true,
         "properties": {
@@ -64864,6 +64899,33 @@
         },
         "type": "object"
       },
+      "Output_RerankMeta": {
+        "additionalProperties": true,
+        "description": "Cohere's `meta`.",
+        "properties": {
+          "billed_units": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_RerankBilledUnits"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tokens": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_RerankTokens"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object"
+      },
       "Output_RerankResponseBody": {
         "additionalProperties": true,
         "properties": {
@@ -64873,8 +64935,22 @@
               "null"
             ]
           },
+          "meta": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_RerankMeta"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Cohere usage, with whatever else Cohere reports about the call."
+          },
           "model": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "provider": {
             "type": [
@@ -64888,6 +64964,17 @@
             },
             "type": "array"
           },
+          "tokens": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_RerankTokens"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "SiliconFlow usage."
+          },
           "usage": {
             "anyOf": [
               {
@@ -64896,11 +64983,11 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "OpenRouter and Jina usage."
           }
         },
         "required": [
-          "model",
           "results"
         ],
         "type": "object"
@@ -64909,7 +64996,14 @@
         "additionalProperties": true,
         "properties": {
           "document": {
-            "$ref": "#/components/schemas/Output_RerankDocument"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_RerankDocument"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "index": {
             "format": "int64",
@@ -64921,9 +65015,29 @@
         },
         "required": [
           "index",
-          "relevance_score",
-          "document"
+          "relevance_score"
         ],
+        "type": "object"
+      },
+      "Output_RerankTokens": {
+        "additionalProperties": true,
+        "description": "Tokens counted for a rerank: SiliconFlow's top-level `tokens`, and\nCohere's `meta.tokens`.",
+        "properties": {
+          "input_tokens": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "output_tokens": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
         "type": "object"
       },
       "Output_RerankUsage": {
@@ -64932,6 +65046,13 @@
           "cost": {
             "type": [
               "number",
+              "null"
+            ]
+          },
+          "prompt_tokens": {
+            "format": "int64",
+            "type": [
+              "integer",
               "null"
             ]
           },
