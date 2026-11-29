@@ -64,7 +64,7 @@
         "capabilities": {
           "paidUsage": true,
           "quotaQuery": true,
-          "quotaReset": false,
+          "quotaReset": true,
           "refresh": true,
           "services": false,
           "websocket": false
