@@ -300,6 +300,44 @@ are computed the same way for both identities. Anthropic may meter Agent SDK
 traffic on a subscription separately from interactive use; the entrypoint is
 what it reads to tell them apart.
 
+### Antigravity identity
+
+The `antigravity` channel always presents as the Antigravity hub (the
+`antigravity --hub` process the IDE runs): the hub's user agent, `userAgent`,
+`requestId`, `labels` and `sessionId`.
+
+`agent_kind` selects which of the hub's agents a generation request presents
+as. A `requestType` the client already put in the envelope is kept.
+
+- `custom_agent` (default): A Markdown custom agent whose frontmatter sets
+  `excludeDefaultComponents: true`. `requestType` is `custom_agent`, and the
+  system instruction is only the client's own prompt, enclosed in
+  `<System Prompt>` tags, with no Antigravity identity. The CLI imports Claude
+  Code subagents the same way, keeping the body as the prompt, so any
+  client's prompt fits this shape.
+- `antigravity`: The built-in agent. `requestType` is `agent`, and the hub's
+  identity block,
+  `<identity>You are Antigravity, a powerful agentic AI coding assistant …</identity>`,
+  opens the system instruction, as CLI 1.5.20 renders its
+  `antigravity_identity` template. It is not added when the system
+  instruction already carries that identity.
+
+Either way, turns the user typed are enclosed in `<USER_REQUEST>` tags;
+tool-result turns and text that already carries the tags are left alone. The
+hub's `<ADDITIONAL_METADATA>` local time is not added. These shapes come from
+an offline capture of CLI 1.5.20 (2026-12-01).
+
+The body is also spelled the way the hub spells it, without changing what it
+asks:
+
+- Claude Code's `x-anthropic-billing-header:` line is removed from the system
+  instruction.
+- The system instruction is written as `systemInstruction` with
+  `role: "user"`; several plain-text parts are joined into one, a line apart,
+  and blank parts are dropped.
+- `type` in a tool declaration's `parameters` is upper-cased (`OBJECT`,
+  `STRING`). `parametersJsonSchema` is JSON Schema and keeps lower case.
+
 ### Per-operation URL overrides
 
 `operation_endpoints` replaces the complete method URL for one

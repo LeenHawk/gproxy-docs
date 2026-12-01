@@ -175,6 +175,23 @@ curl -s -X POST http://127.0.0.1:8787/admin/api/providers \
 
 计费校验和（`cch`）、`cc_version` 后缀和 `metadata.user_id` 在两种身份下的计算方式相同。Anthropic 可能对订阅下的 Agent SDK 流量与交互式使用分开计量，区分依据就是 entrypoint。
 
+### Antigravity 身份
+
+`antigravity` 渠道总是以 Antigravity hub（IDE 运行的 `antigravity --hub`）的身份发出请求：hub 的 User-Agent、`userAgent`、`requestId`、`labels` 和 `sessionId`。
+
+`agent_kind` 决定生成请求以 hub 的哪种 agent 出现。客户端在信封中自带 `requestType` 时，以客户端的为准。
+
+- `custom_agent`（默认）：Markdown 自定义 agent，frontmatter 带 `excludeDefaultComponents: true`。`requestType` 为 `custom_agent`，system 指令只包含客户端自己的提示词，用 `<System Prompt>` 标签包起来，不带 Antigravity 身份。CLI 导入 Claude Code 的 subagent 时也是原样保留正文作为提示词，因此任何客户端的提示词都符合这种形态。
+- `antigravity`：内置 agent。`requestType` 为 `agent`，system 指令开头放入 hub 的身份块 `<identity>You are Antigravity, a powerful agentic AI coding assistant …</identity>`，与 CLI 1.5.20 的 `antigravity_identity` 模板一致。system 指令中已有该身份时不再放入。
+
+两种方式下，用户自己输入的回合都用 `<USER_REQUEST>` 标签包起来；工具结果回合和已经带标签的内容不变。hub 附加的 `<ADDITIONAL_METADATA>` 本地时间不会添加。以上形态来自 CLI 1.5.20 的离线抓包（2026-12-01）。
+
+请求体还会按 hub 的写法整理，这一步不改变请求内容：
+
+- 删除 system 指令中 Claude Code 的 `x-anthropic-billing-header:` 行。
+- system 指令写作 `systemInstruction`，`role` 为 `user`；多个纯文本 part 用换行合并为一个，空白 part 删除。
+- 工具声明 `parameters` 中的 `type` 改为大写（`OBJECT`、`STRING`）。`parametersJsonSchema` 是 JSON Schema，保持小写。
+
 ### 按操作覆盖 URL
 
 `operation_endpoints` 为某个供应商的某个 `(操作, 方言, 传输)` 整体替换方法 URL。URL 按原样使用，不会在后面再拼接渠道的默认路径；渠道自己的路径参数由该方法解析：
