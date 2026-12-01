@@ -230,7 +230,7 @@ curl -s -X POST http://127.0.0.1:8787/admin/api/providers \
 
 Контрольная сумма биллинга (`cch`), суффикс `cc_version` и `metadata.user_id` вычисляются одинаково для обеих идентичностей. Anthropic может учитывать трафик Agent SDK в подписке отдельно от интерактивного использования; различает их он по entrypoint.
 
-<a id="per-operation-url-overrides"></a>
+<a id="antigravity-identity"></a>
 
 ### Идентификация Antigravity
 
@@ -269,6 +269,8 @@ curl -s -X POST http://127.0.0.1:8787/admin/api/providers \
 - `type` в `parameters` объявления инструмента переводится в верхний регистр
   (`OBJECT`, `STRING`). `parametersJsonSchema` — это JSON Schema, там регистр
   остаётся нижним.
+
+<a id="per-operation-url-overrides"></a>
 
 ### Переопределение URL для отдельных операций
 
