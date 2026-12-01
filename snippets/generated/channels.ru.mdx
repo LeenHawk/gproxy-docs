@@ -50,6 +50,7 @@ GPROXY 4.3.1. [Скачать JSON](/generated/channels.json).
 | `authorize_url` | Строка | Нет | Google OAuth authorization endpoint for the browser step. | `https://accounts.google.com/o/oauth2/v2/auth` |
 | `token_url` | Строка | Нет | Google OAuth token endpoint used by the code exchange and by refresh. | `https://oauth2.googleapis.com/token` |
 | `headers` | HTTP-заголовки | Нет | Static headers added to every Code Assist request. | — |
+| `agent_kind` | Строка | Нет | Hub agent to present as: custom_agent (default; the client's system prompt in &lt;System Prompt&gt; tags, no Antigravity identity) or antigravity (the built-in agent with Antigravity's identity block). User turns get &lt;USER_REQUEST&gt; tags either way. | — |
 | `forward_thinking` | Логическое значение | Нет | Forward thinking blocks from request history. Defaults to true; disabling removes reasoning content and signatures without disabling model thinking. | — |
 | `credential_strategy` | Строка | Нет | How the host picks among this provider's credentials. | — |
 | `allowed_headers` | HTTP-заголовки | Нет | Additional client headers to forward, unioned with the global allow-list and channel defaults. | — |
