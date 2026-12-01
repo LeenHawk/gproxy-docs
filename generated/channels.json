@@ -1513,13 +1513,6 @@
             "required": false
           },
           {
-            "description": "Turn a client's magic cache string in a Responses body into prompt_cache_breakpoint.",
-            "kind": "bool",
-            "name": "enable_openai_magic_cache",
-            "placeholder": null,
-            "required": false
-          },
-          {
             "description": "Give non-CLI clients the CLI's session, thread, window and turn identity headers. On by default.",
             "kind": "bool",
             "name": "synthesize_cli_identity",

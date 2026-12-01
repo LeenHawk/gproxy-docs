@@ -335,7 +335,6 @@ Login flows: Authorization code (PKCE) / Device code. Manual credential kinds: `
 | `issuer` | String | No | OAuth issuer used for login and refresh; defaults to https://auth.openai.com. | `https://auth.openai.com` |
 | `originator` | String | No | The `originator` the backend sees; defaults to codex_cli_rs. | `codex_cli_rs` |
 | `headers` | HTTP headers | No | Static headers added to every backend request. | — |
-| `enable_openai_magic_cache` | Boolean | No | Turn a client's magic cache string in a Responses body into prompt_cache_breakpoint. | — |
 | `synthesize_cli_identity` | Boolean | No | Give non-CLI clients the CLI's session, thread, window and turn identity headers. On by default. | — |
 | `forward_thinking` | Boolean | No | Forward thinking blocks from request history. Defaults to true; disabling removes reasoning content and signatures without disabling model thinking. | — |
 | `credential_strategy` | String | No | How the host picks among this provider's credentials. | — |

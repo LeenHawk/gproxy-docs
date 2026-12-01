@@ -335,7 +335,6 @@ GPROXY 4.3.1. [Скачать JSON](/generated/channels.json).
 | `issuer` | Строка | Нет | OAuth issuer used for login and refresh; defaults to https://auth.openai.com. | `https://auth.openai.com` |
 | `originator` | Строка | Нет | The `originator` the backend sees; defaults to codex_cli_rs. | `codex_cli_rs` |
 | `headers` | HTTP-заголовки | Нет | Static headers added to every backend request. | — |
-| `enable_openai_magic_cache` | Логическое значение | Нет | Turn a client's magic cache string in a Responses body into prompt_cache_breakpoint. | — |
 | `synthesize_cli_identity` | Логическое значение | Нет | Give non-CLI clients the CLI's session, thread, window and turn identity headers. On by default. | — |
 | `forward_thinking` | Логическое значение | Нет | Forward thinking blocks from request history. Defaults to true; disabling removes reasoning content and signatures without disabling model thinking. | — |
 | `credential_strategy` | Строка | Нет | How the host picks among this provider's credentials. | — |

@@ -335,7 +335,6 @@ GPROXY 4.3.1. [下載 JSON](/generated/channels.json).
 | `issuer` | 字串 | 否 | OAuth issuer used for login and refresh; defaults to https://auth.openai.com. | `https://auth.openai.com` |
 | `originator` | 字串 | 否 | The `originator` the backend sees; defaults to codex_cli_rs. | `codex_cli_rs` |
 | `headers` | HTTP 請求標頭 | 否 | Static headers added to every backend request. | — |
-| `enable_openai_magic_cache` | 布林值 | 否 | Turn a client's magic cache string in a Responses body into prompt_cache_breakpoint. | — |
 | `synthesize_cli_identity` | 布林值 | 否 | Give non-CLI clients the CLI's session, thread, window and turn identity headers. On by default. | — |
 | `forward_thinking` | 布林值 | 否 | Forward thinking blocks from request history. Defaults to true; disabling removes reasoning content and signatures without disabling model thinking. | — |
 | `credential_strategy` | 字串 | 否 | How the host picks among this provider's credentials. | — |

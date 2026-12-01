@@ -54691,6 +54691,7 @@
         "additionalProperties": true,
         "properties": {
           "baseModelId": {
+            "description": "Documented as required, but the live API leaves it out of every model.",
             "type": "string"
           },
           "description": {
@@ -54770,8 +54771,7 @@
           }
         },
         "required": [
-          "name",
-          "baseModelId"
+          "name"
         ],
         "type": "object"
       },
