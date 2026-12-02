@@ -152,14 +152,13 @@ Login flows: Authorization code (PKCE). Manual credential kinds: `oauth`.
 | `base_url` | String | No | Anthropic API origin; defaults to https://api.anthropic.com. Provider column, not config JSON. | `https://api.anthropic.com` |
 | `authorize_url` | String | No | OAuth authorization endpoint for the browser step. | `https://claude.com/cai/oauth/authorize` |
 | `token_url` | String | No | OAuth token endpoint used by the code exchange and by refresh. | `https://platform.claude.com/v1/oauth/token` |
-| `claude_ai_url` | String | No | The claude.ai origin the cookie initialization talks to. | `https://claude.ai` |
 | `headers` | HTTP headers | No | Static headers added to every backend request. | — |
 | `fallback_mode` | String | No | Server-side fallback for Messages requests that name none: off (default), default, or models. | — |
 | `fallback_models` | JSON | No | The ordered chain fallback_mode models installs; at most three are sent. | — |
 | `enable_claude_magic_cache` | Boolean | No | Turn a client's magic cache string in a Messages or count_tokens body into cache_control. | — |
 | `low_priority` | Boolean | No | Accept lower-priority offers after a full 5h window and wait for capacity like Claude Code. Off by default; the server decides eligibility and budget. | — |
 | `extended_usage` | Boolean | No | Request extended usage grace for tool-result continuations unless paid extra usage is enabled. Off by default; the server decides whether grace is available. | — |
-| `client_identity` | String | No | Client to present as: cli (default, interactive Claude Code) or agent_sdk (Claude Agent SDK: sdk-ts user agent and SDK billing turn fields). | — |
+| `client_identity` | String | No | Client to present as: cli (default, interactive Claude Code) or agent_sdk (Claude Agent SDK: an sdk-* user agent and SDK billing turn fields). | — |
 | `identity_system_block` | Boolean | No | Place the client's identity system block after the billing block: Claude Code's for cli, the Agent SDK's for sdk-* entrypoints. Off by default. | — |
 | `forward_thinking` | Boolean | No | Forward thinking blocks from request history. Defaults to true; disabling removes reasoning content and signatures without disabling model thinking. | — |
 | `credential_strategy` | String | No | How the host picks among this provider's credentials. | — |
@@ -660,6 +659,32 @@ Login flows: API key. Manual credential kinds: `api_key`.
 | --- | --- | --- | --- | --- |
 | `base_url` | String | No | Upstream origin: https://open.bigmodel.cn (China) or https://api.z.ai (global). | `https://open.bigmodel.cn` |
 | `headers` | HTTP headers | No | Static upstream headers. | — |
+| `forward_thinking` | Boolean | No | Forward thinking blocks from request history. Defaults to true; disabling removes reasoning content and signatures without disabling model thinking. | — |
+| `credential_strategy` | String | No | How the host picks among this provider's credentials. | — |
+| `allowed_headers` | HTTP headers | No | Additional client headers to forward, unioned with the global allow-list and channel defaults. | — |
+
+## Google AI plan (AI Ultra) `google_ai_plan`
+
+Login flows: Authorization code (PKCE). Manual credential kinds: `oauth`.
+
+| Capability | Declared support |
+| --- | --- |
+| Paid usage | No |
+| Quota query | No |
+| Quota reset | No |
+| Credential refresh | Yes |
+| Vendor service routes | No |
+| WebSocket messages | No |
+
+| Key | Kind | Required | Description | Example / placeholder |
+| --- | --- | --- | --- | --- |
+| `base_url` | String | No | Gemini API origin; defaults to https://generativelanguage.googleapis.com. Provider column, not config JSON. | `https://generativelanguage.googleapis.com` |
+| `client_id` | String | No | Your own OAuth client, if Google approved one for you; overrides the preset chosen at sign-in. | `680186431664-n77kagmc2shlutibutg718vdv027dpl1.apps.googleusercontent.com` |
+| `client_secret` | String | No | Secret of the configured client_id. | — |
+| `user_agent` | String | No | `&lt;harness&gt;/&lt;semver&gt;` user agent Google attributes plan traffic by; overrides the preset's, else gproxy's with your own client. | `opencode/1.19.6` |
+| `authorize_url` | String | No | Google OAuth authorization endpoint for the browser step. | `https://accounts.google.com/o/oauth2/v2/auth` |
+| `token_url` | String | No | Google OAuth token endpoint used by the code exchange and by refresh. | `https://oauth2.googleapis.com/token` |
+| `headers` | HTTP headers | No | Static headers added to every generation request. | — |
 | `forward_thinking` | Boolean | No | Forward thinking blocks from request history. Defaults to true; disabling removes reasoning content and signatures without disabling model thinking. | — |
 | `credential_strategy` | String | No | How the host picks among this provider's credentials. | — |
 | `allowed_headers` | HTTP headers | No | Additional client headers to forward, unioned with the global allow-list and channel defaults. | — |

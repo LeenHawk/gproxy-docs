@@ -462,13 +462,6 @@
             "required": false
           },
           {
-            "description": "The claude.ai origin the cookie initialization talks to.",
-            "kind": "string",
-            "name": "claude_ai_url",
-            "placeholder": "https://claude.ai",
-            "required": false
-          },
-          {
             "description": "Static headers added to every backend request.",
             "kind": "header_list",
             "name": "headers",
@@ -511,7 +504,7 @@
             "required": false
           },
           {
-            "description": "Client to present as: cli (default, interactive Claude Code) or agent_sdk (Claude Agent SDK: sdk-ts user agent and SDK billing turn fields).",
+            "description": "Client to present as: cli (default, interactive Claude Code) or agent_sdk (Claude Agent SDK: an sdk-* user agent and SDK billing turn fields).",
             "kind": "string",
             "name": "client_identity",
             "placeholder": null,
@@ -3085,6 +3078,111 @@
           "api_key"
         ],
         "loginVariants": []
+      },
+      "services": []
+    },
+    {
+      "descriptor": {
+        "capabilities": {
+          "paidUsage": false,
+          "quotaQuery": false,
+          "quotaReset": false,
+          "refresh": true,
+          "services": false,
+          "websocket": false
+        },
+        "configKeys": [
+          {
+            "description": "Gemini API origin; defaults to https://generativelanguage.googleapis.com. Provider column, not config JSON.",
+            "kind": "string",
+            "name": "base_url",
+            "placeholder": "https://generativelanguage.googleapis.com",
+            "required": false
+          },
+          {
+            "description": "Your own OAuth client, if Google approved one for you; overrides the preset chosen at sign-in.",
+            "kind": "string",
+            "name": "client_id",
+            "placeholder": "680186431664-n77kagmc2shlutibutg718vdv027dpl1.apps.googleusercontent.com",
+            "required": false
+          },
+          {
+            "description": "Secret of the configured client_id.",
+            "kind": "string",
+            "name": "client_secret",
+            "placeholder": null,
+            "required": false
+          },
+          {
+            "description": "`<harness>/<semver>` user agent Google attributes plan traffic by; overrides the preset's, else gproxy's with your own client.",
+            "kind": "string",
+            "name": "user_agent",
+            "placeholder": "opencode/1.19.6",
+            "required": false
+          },
+          {
+            "description": "Google OAuth authorization endpoint for the browser step.",
+            "kind": "string",
+            "name": "authorize_url",
+            "placeholder": "https://accounts.google.com/o/oauth2/v2/auth",
+            "required": false
+          },
+          {
+            "description": "Google OAuth token endpoint used by the code exchange and by refresh.",
+            "kind": "string",
+            "name": "token_url",
+            "placeholder": "https://oauth2.googleapis.com/token",
+            "required": false
+          },
+          {
+            "description": "Static headers added to every generation request.",
+            "kind": "header_list",
+            "name": "headers",
+            "placeholder": null,
+            "required": false
+          },
+          {
+            "description": "Forward thinking blocks from request history. Defaults to true; disabling removes reasoning content and signatures without disabling model thinking.",
+            "kind": "bool",
+            "name": "forward_thinking",
+            "placeholder": null,
+            "required": false
+          },
+          {
+            "description": "How the host picks among this provider's credentials.",
+            "kind": "string",
+            "name": "credential_strategy",
+            "placeholder": null,
+            "required": false
+          },
+          {
+            "description": "Additional client headers to forward, unioned with the global allow-list and channel defaults.",
+            "kind": "header_list",
+            "name": "allowed_headers",
+            "placeholder": null,
+            "required": false
+          }
+        ],
+        "credentialKinds": [
+          "oauth"
+        ],
+        "displayName": "Google AI plan (AI Ultra)",
+        "id": "google_ai_plan",
+        "loginModes": [
+          "authorization_code"
+        ],
+        "loginVariants": [
+          {
+            "id": "opencode",
+            "label": "OpenCode",
+            "mode": "authorization_code"
+          },
+          {
+            "id": "openclaw",
+            "label": "OpenClaw",
+            "mode": "authorization_code"
+          }
+        ]
       },
       "services": []
     },
