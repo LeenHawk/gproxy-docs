@@ -255,6 +255,17 @@ order: bundled defaults, then non-null upstream fields, then local overrides.
 Importing into an existing provider model from the console fills only missing
 fields.
 
+A provider whose config sets `auto_refresh_models` to `true` is also refreshed
+when a client lists models: upstream names the provider does not have yet are
+added to its catalogue. If the upstream fails or takes longer than three
+seconds, the saved catalogue is used. To add only some of the names, set
+`auto_refresh_models_pattern` in the provider config to a regular expression.
+A name is added when the expression matches anywhere in it, and look-ahead is
+supported, so `^(?!.*preview)claude-` adds Claude models other than previews.
+The pattern applies only to this automatic refresh. Models already saved are
+not removed, and discovery from the console or the API still returns every
+name.
+
 <Warning>
 Discovery and `POST /admin/api/models/test` both spend a real credential and
 write a real usage row. See [Testing a provider](/guides/providers#testing-a-provider).
