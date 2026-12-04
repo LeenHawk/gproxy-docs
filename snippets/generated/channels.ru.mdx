@@ -152,14 +152,13 @@ GPROXY 4.3.2. [Скачать JSON](/generated/channels.json).
 | `base_url` | Строка | Нет | Anthropic API origin; defaults to https://api.anthropic.com. Provider column, not config JSON. | `https://api.anthropic.com` |
 | `authorize_url` | Строка | Нет | OAuth authorization endpoint for the browser step. | `https://claude.com/cai/oauth/authorize` |
 | `token_url` | Строка | Нет | OAuth token endpoint used by the code exchange and by refresh. | `https://platform.claude.com/v1/oauth/token` |
-| `claude_ai_url` | Строка | Нет | The claude.ai origin the cookie initialization talks to. | `https://claude.ai` |
 | `headers` | HTTP-заголовки | Нет | Static headers added to every backend request. | — |
 | `fallback_mode` | Строка | Нет | Server-side fallback for Messages requests that name none: off (default), default, or models. | — |
 | `fallback_models` | JSON | Нет | The ordered chain fallback_mode models installs; at most three are sent. | — |
 | `enable_claude_magic_cache` | Логическое значение | Нет | Turn a client's magic cache string in a Messages or count_tokens body into cache_control. | — |
 | `low_priority` | Логическое значение | Нет | Accept lower-priority offers after a full 5h window and wait for capacity like Claude Code. Off by default; the server decides eligibility and budget. | — |
 | `extended_usage` | Логическое значение | Нет | Request extended usage grace for tool-result continuations unless paid extra usage is enabled. Off by default; the server decides whether grace is available. | — |
-| `client_identity` | Строка | Нет | Client to present as: cli (default, interactive Claude Code) or agent_sdk (Claude Agent SDK: sdk-ts user agent and SDK billing turn fields). | — |
+| `client_identity` | Строка | Нет | Client to present as: cli (default, interactive Claude Code) or agent_sdk (Claude Agent SDK: an sdk-* user agent and SDK billing turn fields). | — |
 | `identity_system_block` | Логическое значение | Нет | Place the client's identity system block after the billing block: Claude Code's for cli, the Agent SDK's for sdk-* entrypoints. Off by default. | — |
 | `forward_thinking` | Логическое значение | Нет | Forward thinking blocks from request history. Defaults to true; disabling removes reasoning content and signatures without disabling model thinking. | — |
 | `credential_strategy` | Строка | Нет | How the host picks among this provider's credentials. | — |
@@ -660,6 +659,32 @@ GPROXY 4.3.2. [Скачать JSON](/generated/channels.json).
 | --- | --- | --- | --- | --- |
 | `base_url` | Строка | Нет | Upstream origin: https://open.bigmodel.cn (China) or https://api.z.ai (global). | `https://open.bigmodel.cn` |
 | `headers` | HTTP-заголовки | Нет | Static upstream headers. | — |
+| `forward_thinking` | Логическое значение | Нет | Forward thinking blocks from request history. Defaults to true; disabling removes reasoning content and signatures without disabling model thinking. | — |
+| `credential_strategy` | Строка | Нет | How the host picks among this provider's credentials. | — |
+| `allowed_headers` | HTTP-заголовки | Нет | Additional client headers to forward, unioned with the global allow-list and channel defaults. | — |
+
+## Google AI plan (AI Ultra) `google_ai_plan`
+
+Способы входа: Код авторизации (PKCE). Типы учётных данных для ручного ввода: `oauth`.
+
+| Возможность | Заявленная поддержка |
+| --- | --- |
+| Платное использование | Нет |
+| Запрос квоты | Нет |
+| Сброс квоты | Нет |
+| Обновление учётных данных | Да |
+| Сервисные маршруты провайдера | Нет |
+| Сообщения WebSocket | Нет |
+
+| Ключ | Тип | Обязательно | Описание | Пример / заполнитель |
+| --- | --- | --- | --- | --- |
+| `base_url` | Строка | Нет | Gemini API origin; defaults to https://generativelanguage.googleapis.com. Provider column, not config JSON. | `https://generativelanguage.googleapis.com` |
+| `client_id` | Строка | Нет | Your own OAuth client, if Google approved one for you; overrides the preset chosen at sign-in. | `680186431664-n77kagmc2shlutibutg718vdv027dpl1.apps.googleusercontent.com` |
+| `client_secret` | Строка | Нет | Secret of the configured client_id. | — |
+| `user_agent` | Строка | Нет | `&lt;harness&gt;/&lt;semver&gt;` user agent Google attributes plan traffic by; overrides the preset's, else gproxy's with your own client. | `opencode/1.19.6` |
+| `authorize_url` | Строка | Нет | Google OAuth authorization endpoint for the browser step. | `https://accounts.google.com/o/oauth2/v2/auth` |
+| `token_url` | Строка | Нет | Google OAuth token endpoint used by the code exchange and by refresh. | `https://oauth2.googleapis.com/token` |
+| `headers` | HTTP-заголовки | Нет | Static headers added to every generation request. | — |
 | `forward_thinking` | Логическое значение | Нет | Forward thinking blocks from request history. Defaults to true; disabling removes reasoning content and signatures without disabling model thinking. | — |
 | `credential_strategy` | Строка | Нет | How the host picks among this provider's credentials. | — |
 | `allowed_headers` | HTTP-заголовки | Нет | Additional client headers to forward, unioned with the global allow-list and channel defaults. | — |
