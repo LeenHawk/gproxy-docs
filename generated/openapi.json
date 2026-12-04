@@ -8998,7 +8998,24 @@
           "model": {
             "type": "string"
           },
+          "prompt_cache_key": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "prompt_cache_options": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_PromptCacheOptions"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "questions": {
+            "description": "1–400 questions; answers come back in the same order.",
             "items": {
               "$ref": "#/components/schemas/Input_DecisionQuestion"
             },
@@ -9009,6 +9026,30 @@
               "string",
               "null"
             ]
+          }
+        },
+        "required": [
+          "model",
+          "input",
+          "questions"
+        ],
+        "type": "object"
+      },
+      "Input_CreateDecisionRequestBody2": {
+        "additionalProperties": true,
+        "properties": {
+          "input": {
+            "$ref": "#/components/schemas/Input_DecisionInput2"
+          },
+          "model": {
+            "type": "string"
+          },
+          "questions": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Input_DecisionQuestion2"
+            },
+            "description": "1–1,000 questions. Keys match `[A-Za-z0-9_-]+`, up to 64 characters;\nthe model never sees them.",
+            "type": "object"
           }
         },
         "required": [
@@ -10233,6 +10274,58 @@
         ],
         "type": "string"
       },
+      "Input_DecisionAssistantContent": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "items": {
+              "$ref": "#/components/schemas/Input_DecisionAssistantPart"
+            },
+            "type": "array"
+          }
+        ],
+        "description": "Assistant content: output text and refusals."
+      },
+      "Input_DecisionAssistantPart": {
+        "oneOf": [
+          {
+            "additionalProperties": true,
+            "properties": {
+              "text": {
+                "type": "string"
+              },
+              "type": {
+                "const": "output_text",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "text"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": true,
+            "properties": {
+              "refusal": {
+                "type": "string"
+              },
+              "type": {
+                "const": "refusal",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "refusal"
+            ],
+            "type": "object"
+          }
+        ]
+      },
       "Input_DecisionBody": {
         "properties": {
           "decision": {
@@ -10283,7 +10376,202 @@
             },
             "type": "array"
           }
-        ]
+        ],
+        "description": "User content: text, images and JSON."
+      },
+      "Input_DecisionCustomToolCall": {
+        "additionalProperties": true,
+        "description": "A custom tool call the conversation made; evidence only, never run.",
+        "properties": {
+          "call_id": {
+            "type": "string"
+          },
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "input": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "namespace": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_DecisionItemStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "type": {
+            "$ref": "#/components/schemas/Input_DecisionCustomToolCallType"
+          }
+        },
+        "required": [
+          "type",
+          "call_id",
+          "name",
+          "input"
+        ],
+        "type": "object"
+      },
+      "Input_DecisionCustomToolCallOutput": {
+        "additionalProperties": true,
+        "description": "The output of a custom tool call in the same input.",
+        "properties": {
+          "call_id": {
+            "description": "Must match an earlier call's `call_id`.",
+            "type": "string"
+          },
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "output": {
+            "$ref": "#/components/schemas/Input_DecisionToolOutput"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_DecisionItemStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "type": {
+            "$ref": "#/components/schemas/Input_DecisionCustomToolCallOutputType"
+          }
+        },
+        "required": [
+          "type",
+          "call_id",
+          "output"
+        ],
+        "type": "object"
+      },
+      "Input_DecisionCustomToolCallOutputType": {
+        "enum": [
+          "custom_tool_call_output"
+        ],
+        "type": "string"
+      },
+      "Input_DecisionCustomToolCallType": {
+        "enum": [
+          "custom_tool_call"
+        ],
+        "type": "string"
+      },
+      "Input_DecisionFunctionCall": {
+        "additionalProperties": true,
+        "description": "A function call the conversation made; evidence only, never run.",
+        "properties": {
+          "arguments": {
+            "type": "string"
+          },
+          "call_id": {
+            "type": "string"
+          },
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "namespace": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_DecisionItemStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "type": {
+            "$ref": "#/components/schemas/Input_DecisionFunctionCallType"
+          }
+        },
+        "required": [
+          "type",
+          "call_id",
+          "name",
+          "arguments"
+        ],
+        "type": "object"
+      },
+      "Input_DecisionFunctionCallOutput": {
+        "additionalProperties": true,
+        "description": "The output of a function call in the same input.",
+        "properties": {
+          "call_id": {
+            "description": "Must match an earlier call's `call_id`.",
+            "type": "string"
+          },
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "output": {
+            "$ref": "#/components/schemas/Input_DecisionToolOutput"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_DecisionItemStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "type": {
+            "$ref": "#/components/schemas/Input_DecisionFunctionCallOutputType"
+          }
+        },
+        "required": [
+          "type",
+          "call_id",
+          "output"
+        ],
+        "type": "object"
+      },
+      "Input_DecisionFunctionCallOutputType": {
+        "enum": [
+          "function_call_output"
+        ],
+        "type": "string"
+      },
+      "Input_DecisionFunctionCallType": {
+        "enum": [
+          "function_call"
+        ],
+        "type": "string"
       },
       "Input_DecisionImageDetail": {
         "enum": [
@@ -10301,39 +10589,522 @@
           },
           {
             "items": {
-              "$ref": "#/components/schemas/Input_DecisionInputMessage"
+              "$ref": "#/components/schemas/Input_DecisionInputItem"
             },
             "type": "array"
           }
-        ]
+        ],
+        "description": "Evidence shared by every question: a text string, or messages and tool\ncalls with their outputs in order."
+      },
+      "Input_DecisionInput2": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "$ref": "#/components/schemas/Input_InteractionContent"
+          },
+          {
+            "items": {
+              "$ref": "#/components/schemas/Input_InteractionContent"
+            },
+            "type": "array"
+          }
+        ],
+        "description": "Shared context for every question. Tool-call, tool-result and thought\nblocks are refused upstream."
+      },
+      "Input_DecisionInputItem": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/Input_DecisionFunctionCall"
+          },
+          {
+            "$ref": "#/components/schemas/Input_DecisionFunctionCallOutput"
+          },
+          {
+            "$ref": "#/components/schemas/Input_DecisionCustomToolCall"
+          },
+          {
+            "$ref": "#/components/schemas/Input_DecisionCustomToolCallOutput"
+          },
+          {
+            "$ref": "#/components/schemas/Input_DecisionInputMessage"
+          }
+        ],
+        "description": "Tool items carry a required `type`; a message is told apart by its `role`\nand may omit `type`."
       },
       "Input_DecisionInputMessage": {
+        "description": "What a message may contain depends on its role. Upstream treats a system\nmessage as a developer message.",
+        "oneOf": [
+          {
+            "additionalProperties": true,
+            "properties": {
+              "content": {
+                "$ref": "#/components/schemas/Input_DecisionContent"
+              },
+              "role": {
+                "const": "user",
+                "type": "string"
+              },
+              "type": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Input_DecisionMessageType"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "role",
+              "content"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": true,
+            "properties": {
+              "content": {
+                "$ref": "#/components/schemas/Input_DecisionTextContent"
+              },
+              "role": {
+                "const": "developer",
+                "type": "string"
+              },
+              "type": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Input_DecisionMessageType"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "role",
+              "content"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": true,
+            "properties": {
+              "content": {
+                "$ref": "#/components/schemas/Input_DecisionTextContent"
+              },
+              "role": {
+                "const": "system",
+                "type": "string"
+              },
+              "type": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Input_DecisionMessageType"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "role",
+              "content"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": true,
+            "properties": {
+              "content": {
+                "$ref": "#/components/schemas/Input_DecisionAssistantContent"
+              },
+              "phase": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Input_MessagePhase"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "role": {
+                "const": "assistant",
+                "type": "string"
+              },
+              "type": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Input_DecisionMessageType"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "role",
+              "content"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "Input_DecisionInputPart": {
+        "oneOf": [
+          {
+            "additionalProperties": true,
+            "properties": {
+              "prompt_cache_breakpoint": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Input_PromptCacheBreakpoint"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "text": {
+                "type": "string"
+              },
+              "type": {
+                "const": "input_text",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "text"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": true,
+            "properties": {
+              "detail": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Input_DecisionImageDetail"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "image_url": {
+                "description": "A base64 data URL or a public HTTP(S) URL; file IDs are refused.",
+                "type": "string"
+              },
+              "prompt_cache_breakpoint": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Input_PromptCacheBreakpoint"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "type": {
+                "const": "input_image",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "image_url"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": true,
+            "description": "A JSON object or array of objects, rendered as text. Keys such as\n`role` or `image_url` inside `data` are ordinary data.",
+            "properties": {
+              "data": true,
+              "type": {
+                "const": "input_json",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "data"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "Input_DecisionInputTextPart": {
+        "oneOf": [
+          {
+            "additionalProperties": true,
+            "properties": {
+              "prompt_cache_breakpoint": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Input_PromptCacheBreakpoint"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "text": {
+                "type": "string"
+              },
+              "type": {
+                "const": "input_text",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "text"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "Input_DecisionInstructions": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "items": {
+              "$ref": "#/components/schemas/Input_DecisionQuestionPart"
+            },
+            "type": "array"
+          }
+        ],
+        "description": "A question's instructions: text, or parts that give this question its own\nimages or JSON. Parts sit directly here, without a message wrapper, and\ntake no cache breakpoint."
+      },
+      "Input_DecisionInstructions2": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "$ref": "#/components/schemas/Input_DecisionTextContent2"
+          },
+          {
+            "items": {
+              "$ref": "#/components/schemas/Input_DecisionTextContent2"
+            },
+            "type": "array"
+          }
+        ],
+        "description": "A question's instructions. Text only; adjacent blocks are concatenated\nwith no separator."
+      },
+      "Input_DecisionItemStatus": {
+        "enum": [
+          "in_progress",
+          "completed",
+          "incomplete"
+        ],
+        "type": "string"
+      },
+      "Input_DecisionMessageType": {
+        "enum": [
+          "message"
+        ],
+        "type": "string"
+      },
+      "Input_DecisionNoulCriteria": {
         "additionalProperties": true,
         "properties": {
-          "content": {
-            "$ref": "#/components/schemas/Input_DecisionContent"
+          "false_description": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
-          "role": {
-            "$ref": "#/components/schemas/Input_DecisionRole"
-          },
-          "type": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Input_DecisionMessageType"
-              },
-              {
-                "type": "null"
-              }
+          "true_description": {
+            "type": [
+              "string",
+              "null"
             ]
           }
         },
-        "required": [
-          "role",
-          "content"
-        ],
         "type": "object"
       },
-      "Input_DecisionInputPart": {
+      "Input_DecisionQuestion": {
+        "oneOf": [
+          {
+            "additionalProperties": true,
+            "properties": {
+              "instructions": {
+                "$ref": "#/components/schemas/Input_DecisionInstructions"
+              },
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "type": {
+                "const": "predicate",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "instructions"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": true,
+            "properties": {
+              "choices": {
+                "items": {
+                  "$ref": "#/components/schemas/Input_DecisionChoice"
+                },
+                "type": "array"
+              },
+              "instructions": {
+                "$ref": "#/components/schemas/Input_DecisionInstructions"
+              },
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "type": {
+                "const": "choice",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "instructions",
+              "choices"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": true,
+            "properties": {
+              "instructions": {
+                "$ref": "#/components/schemas/Input_DecisionInstructions"
+              },
+              "levels": {
+                "items": {
+                  "$ref": "#/components/schemas/Input_DecisionScoreLevel"
+                },
+                "type": "array"
+              },
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "type": {
+                "const": "score",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "instructions",
+              "levels"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "Input_DecisionQuestion2": {
+        "oneOf": [
+          {
+            "additionalProperties": true,
+            "description": "Yes or no. Criteria say what yes and no mean when the question alone\nis ambiguous.",
+            "properties": {
+              "criteria": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Input_DecisionNoulCriteria"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "instructions": {
+                "$ref": "#/components/schemas/Input_DecisionInstructions2"
+              },
+              "type": {
+                "const": "noul",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "instructions"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": true,
+            "description": "One of 2–255 options: option id to a description of when it applies,\nempty when the id explains itself. Upstream sorts the ids in UTF-8\nbyte order.",
+            "properties": {
+              "criteria": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "instructions": {
+                "$ref": "#/components/schemas/Input_DecisionInstructions2"
+              },
+              "type": {
+                "const": "choice",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "instructions",
+              "criteria"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": true,
+            "description": "2–255 non-empty level descriptions from lowest to highest, indexed\nfrom 0.",
+            "properties": {
+              "criteria": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "instructions": {
+                "$ref": "#/components/schemas/Input_DecisionInstructions2"
+              },
+              "type": {
+                "const": "score",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "instructions",
+              "criteria"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "Input_DecisionQuestionPart": {
         "oneOf": [
           {
             "additionalProperties": true,
@@ -10378,107 +11149,23 @@
               "image_url"
             ],
             "type": "object"
-          }
-        ]
-      },
-      "Input_DecisionMessageType": {
-        "enum": [
-          "message"
-        ],
-        "type": "string"
-      },
-      "Input_DecisionQuestion": {
-        "oneOf": [
-          {
-            "additionalProperties": true,
-            "properties": {
-              "instructions": {
-                "type": "string"
-              },
-              "name": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "type": {
-                "const": "predicate",
-                "type": "string"
-              }
-            },
-            "required": [
-              "type",
-              "instructions"
-            ],
-            "type": "object"
           },
           {
             "additionalProperties": true,
             "properties": {
-              "choices": {
-                "items": {
-                  "$ref": "#/components/schemas/Input_DecisionChoice"
-                },
-                "type": "array"
-              },
-              "instructions": {
-                "type": "string"
-              },
-              "name": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
+              "data": true,
               "type": {
-                "const": "choice",
+                "const": "input_json",
                 "type": "string"
               }
             },
             "required": [
               "type",
-              "instructions",
-              "choices"
-            ],
-            "type": "object"
-          },
-          {
-            "additionalProperties": true,
-            "properties": {
-              "instructions": {
-                "type": "string"
-              },
-              "levels": {
-                "items": {
-                  "$ref": "#/components/schemas/Input_DecisionScoreLevel"
-                },
-                "type": "array"
-              },
-              "name": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "type": {
-                "const": "score",
-                "type": "string"
-              }
-            },
-            "required": [
-              "type",
-              "instructions",
-              "levels"
+              "data"
             ],
             "type": "object"
           }
         ]
-      },
-      "Input_DecisionRole": {
-        "enum": [
-          "user"
-        ],
-        "type": "string"
       },
       "Input_DecisionScoreLevel": {
         "additionalProperties": true,
@@ -10497,6 +11184,120 @@
           "label"
         ],
         "type": "object"
+      },
+      "Input_DecisionTextContent": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "items": {
+              "$ref": "#/components/schemas/Input_DecisionInputTextPart"
+            },
+            "type": "array"
+          }
+        ],
+        "description": "Developer and system content: input text only."
+      },
+      "Input_DecisionTextContent2": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/Input_InteractionText",
+            "properties": {
+              "type": {
+                "const": "text",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "Input_DecisionToolOutput": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "items": {
+              "$ref": "#/components/schemas/Input_DecisionToolOutputPart"
+            },
+            "type": "array"
+          }
+        ],
+        "description": "Tool output evidence: text and images."
+      },
+      "Input_DecisionToolOutputPart": {
+        "oneOf": [
+          {
+            "additionalProperties": true,
+            "properties": {
+              "prompt_cache_breakpoint": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Input_PromptCacheBreakpoint"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "text": {
+                "type": "string"
+              },
+              "type": {
+                "const": "input_text",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "text"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": true,
+            "properties": {
+              "detail": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Input_DecisionImageDetail"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "image_url": {
+                "description": "A base64 data URL or a public HTTP(S) URL; file IDs are refused.",
+                "type": "string"
+              },
+              "prompt_cache_breakpoint": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Input_PromptCacheBreakpoint"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "type": {
+                "const": "input_image",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "image_url"
+            ],
+            "type": "object"
+          }
+        ]
       },
       "Input_DefaultFallbacks": {
         "enum": [
@@ -42644,6 +43445,33 @@
         ],
         "type": "object"
       },
+      "Output_CreateDecisionResponseBody2": {
+        "additionalProperties": true,
+        "properties": {
+          "answers": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Output_DecisionAnswer2"
+            },
+            "description": "One answer per question, under the question's key.",
+            "type": "object"
+          },
+          "prompt_feedback": true,
+          "usage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_InteractionUsage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "answers"
+        ],
+        "type": "object"
+      },
       "Output_CreateEmbeddingResponseBody": {
         "additionalProperties": true,
         "properties": {
@@ -43755,6 +44583,114 @@
           }
         ]
       },
+      "Output_DecisionAnswer2": {
+        "description": "Probabilities are calibrated; `confidence` is the top outcome's\nprobability, `max(noul, 1 - noul)` for a yes/no answer.",
+        "oneOf": [
+          {
+            "additionalProperties": true,
+            "properties": {
+              "confidence": {
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "noul": {
+                "description": "Probability of yes, always within 0.01–0.99.",
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "type": {
+                "const": "noul",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": true,
+            "properties": {
+              "choice": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "confidence": {
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "probabilities": {
+                "additionalProperties": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              "type": {
+                "const": "choice",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": true,
+            "properties": {
+              "confidence": {
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "legend": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Level index to the level's description.",
+                "type": "object"
+              },
+              "probabilities": {
+                "additionalProperties": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              "score": {
+                "description": "Probability-weighted average of the level indices.",
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "type": {
+                "const": "score",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "type": "object"
+          }
+        ]
+      },
       "Output_DecisionChoice": {
         "additionalProperties": true,
         "properties": {
@@ -43800,13 +44736,36 @@
           }
         ]
       },
+      "Output_DecisionImageDetail": {
+        "enum": [
+          "low",
+          "high",
+          "auto",
+          "original"
+        ],
+        "type": "string"
+      },
+      "Output_DecisionInstructions": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "items": {
+              "$ref": "#/components/schemas/Output_DecisionQuestionPart"
+            },
+            "type": "array"
+          }
+        ],
+        "description": "A question's instructions: text, or parts that give this question its own\nimages or JSON. Parts sit directly here, without a message wrapper, and\ntake no cache breakpoint."
+      },
       "Output_DecisionQuestion": {
         "oneOf": [
           {
             "additionalProperties": true,
             "properties": {
               "instructions": {
-                "type": "string"
+                "$ref": "#/components/schemas/Output_DecisionInstructions"
               },
               "name": {
                 "type": [
@@ -43835,7 +44794,7 @@
                 "type": "array"
               },
               "instructions": {
-                "type": "string"
+                "$ref": "#/components/schemas/Output_DecisionInstructions"
               },
               "name": {
                 "type": [
@@ -43859,7 +44818,7 @@
             "additionalProperties": true,
             "properties": {
               "instructions": {
-                "type": "string"
+                "$ref": "#/components/schemas/Output_DecisionInstructions"
               },
               "levels": {
                 "items": {
@@ -43882,6 +44841,69 @@
               "type",
               "instructions",
               "levels"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "Output_DecisionQuestionPart": {
+        "oneOf": [
+          {
+            "additionalProperties": true,
+            "properties": {
+              "text": {
+                "type": "string"
+              },
+              "type": {
+                "const": "input_text",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "text"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": true,
+            "properties": {
+              "detail": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Output_DecisionImageDetail"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "image_url": {
+                "type": "string"
+              },
+              "type": {
+                "const": "input_image",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "image_url"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": true,
+            "properties": {
+              "data": true,
+              "type": {
+                "const": "input_json",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "data"
             ],
             "type": "object"
           }
@@ -106274,6 +107296,120 @@
                 "schema": {
                   "format": "binary",
                   "type": "string"
+                }
+              }
+            },
+            "streaming": null,
+            "websocket": false
+          }
+        ]
+      }
+    },
+    "/v1beta/decisions": {
+      "post": {
+        "description": "Available at the instance root or under a provider/namespace prefix. Shared paths select the wire dialect from client headers; without dialect evidence, the first listed route wins.",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Input_CreateDecisionRequestBody2"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "2XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Output_CreateDecisionResponseBody2"
+                }
+              }
+            },
+            "description": "Successful protocol response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Output_Envelope"
+                    },
+                    {
+                      "properties": {
+                        "error": {
+                          "$ref": "#/components/schemas/Output_ErrorDetail"
+                        }
+                      },
+                      "required": [
+                        "error"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Output_ErrorEvent"
+                        },
+                        {
+                          "properties": {
+                            "type": {
+                              "const": "error"
+                            }
+                          },
+                          "required": [
+                            "type"
+                          ],
+                          "type": "object"
+                        }
+                      ]
+                    },
+                    {
+                      "properties": {
+                        "error": {
+                          "$ref": "#/components/schemas/Output_GenerateContentError"
+                        }
+                      },
+                      "required": [
+                        "error"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Gateway or upstream error"
+          }
+        },
+        "summary": "POST /v1beta/decisions",
+        "tags": [
+          "Forwarding"
+        ],
+        "x-gproxy-routes": [
+          {
+            "dialect": "gemini",
+            "modelParameter": null,
+            "operation": "create_decision",
+            "requestContent": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Input_CreateDecisionRequestBody2"
+                }
+              }
+            },
+            "responseContent": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Output_CreateDecisionResponseBody2"
                 }
               }
             },
