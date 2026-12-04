@@ -409,6 +409,35 @@ it does not shorten the time to the first token. Polling and resumed
 retrieval do not bill the cumulative usage a second time. Background work
 whose creation response carries no usage is not reported by the gateway.
 
+### Decisions
+
+The `openai` channel serves OpenAI Decisions (`POST /v1/decisions`) and the
+`aistudio` channel serves Gemini Decisions (`POST /v1beta/decisions`). Either
+client can be routed to either upstream; the request and the answers are
+converted, and the probabilities are those of the upstream model that
+answered.
+
+An OpenAI client on a Gemini upstream:
+
+- Questions keep their order and names. A question with no name, or a name
+  Gemini cannot use as a key, is sent under a placeholder and answered under
+  its original name.
+- Boolean choice values are sent as text and returned as booleans.
+- A score level's `label` and `description` are sent as one description.
+- Messages other than user messages, and tool calls with their outputs, are
+  written out as text, because Gemini Decisions takes no conversation
+  history.
+- Images in question instructions are refused. Prompt-cache fields are
+  dropped.
+
+A Gemini client on an OpenAI upstream:
+
+- The `criteria` of a yes/no question are appended to its instructions.
+- Audio, video and document input, more than 10 score levels, and more than
+  400 questions are refused.
+- If the upstream refuses to answer one question, the whole request fails,
+  because a Gemini answer has no refusal type.
+
 ### GLM
 
 `glm` is the pay-as-you-go API and `glmcode` the GLM Coding Plan. Both take an

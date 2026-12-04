@@ -153,6 +153,11 @@ assistant.
    массиве элементов `content` и `output` отмечаются через типы `input_text` и
    `output_text`.
 
+### OpenAI Decisions
+
+`POST /v1/decisions` маркеров не получает: строки только удаляются. OpenAI и
+без явной точки останова кеширует общий `input` запроса Decisions.
+
 ### Gemini
 
 У Gemini нет точек кэширования. Строки удаляются, больше ничего не происходит.

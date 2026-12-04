@@ -227,6 +227,24 @@ Responses、Chat Completions 和 Claude Messages 都可以与 Interactions 直�
 
 原生流式是增量返回的。跨协议的流式请求会先从上游收齐完整结果，再按客户端协议重新生成事件，因此不会缩短首个 token 的等待时间。轮询和续传读取不会重复计费累计用量；创建响应中没有用量信息的后台任务，网关不会上报其用量。
 
+### Decisions
+
+`openai` 渠道提供 OpenAI Decisions（`POST /v1/decisions`），`aistudio` 渠道提供 Gemini Decisions（`POST /v1beta/decisions`）。两种客户端都可以路由到任一上游，请求和答案会相应转换，概率来自实际作答的上游模型。
+
+OpenAI 客户端使用 Gemini 上游时：
+
+- 问题保持原有顺序和名字。没有名字的问题，或名字不能用作 Gemini 键的问题，会以占位键发送，答案仍以原名字返回。
+- 布尔类型的选项值以文本发送，返回时还原为布尔值。
+- 评分级别的 `label` 和 `description` 合并成一段描述发送。
+- user 以外的消息、工具调用及其输出会写成文本，因为 Gemini Decisions 不接受对话历史。
+- 问题 instructions 中的图片会被拒绝。提示缓存字段会被丢弃。
+
+Gemini 客户端使用 OpenAI 上游时：
+
+- 是非题的 `criteria` 会追加到 instructions 之后。
+- 音频、视频、文档输入，超过 10 级的评分，以及超过 400 个问题的请求会被拒绝。
+- 上游拒绝回答其中一个问题时，整个请求失败，因为 Gemini 的答案没有拒答类型。
+
 ### GLM
 
 `glm` 使用按量付费 API，`glmcode` 使用 GLM Coding Plan，两者都填写 `api_key` 凭证。默认地址是国内的 `https://open.bigmodel.cn`；国际账号把 `baseUrl` 设为 `https://api.z.ai`。`glmcode` 使用 Coding Plan 专用的 Chat、Claude Messages 和 Responses 入口，额度用尽后不会转用普通付费 API。

@@ -227,6 +227,24 @@ Responses、Chat Completions 和 Claude Messages 都可以與 Interactions 直�
 
 原生串流是增量回傳的。跨協定的串流請求會先從上游收齊完整結果，再依用戶端協定重新產生事件，因此不會縮短第一個 token 的等待時間。輪詢和續傳讀取不會重複計費累計用量；建立回應中沒有用量資訊的背景工作，閘道不會回報其用量。
 
+### Decisions
+
+`openai` 渠道提供 OpenAI Decisions（`POST /v1/decisions`），`aistudio` 渠道提供 Gemini Decisions（`POST /v1beta/decisions`）。兩種用戶端都可以路由到任一上游，請求和答案會相應轉換，機率來自實際作答的上游模型。
+
+OpenAI 用戶端使用 Gemini 上游時：
+
+- 問題保持原有順序和名稱。沒有名稱的問題，或名稱不能用作 Gemini 鍵的問題，會以佔位鍵傳送，答案仍以原名稱回傳。
+- 布林類型的選項值以文字傳送，回傳時還原為布林值。
+- 評分級別的 `label` 和 `description` 合併成一段描述傳送。
+- user 以外的訊息、工具呼叫及其輸出會寫成文字，因為 Gemini Decisions 不接受對話歷史。
+- 問題 instructions 中的圖片會被拒絕。提示快取欄位會被捨棄。
+
+Gemini 用戶端使用 OpenAI 上游時：
+
+- 是非題的 `criteria` 會附加到 instructions 之後。
+- 音訊、影片、文件輸入，超過 10 級的評分，以及超過 400 個問題的請求會被拒絕。
+- 上游拒絕回答其中一個問題時，整個請求失敗，因為 Gemini 的答案沒有拒答類型。
+
 ### GLM
 
 `glm` 使用按量計費 API，`glmcode` 使用 GLM Coding Plan，兩者都填寫 `api_key` 憑證。預設位址是中國大陸的 `https://open.bigmodel.cn`；國際帳號把 `baseUrl` 設為 `https://api.z.ai`。`glmcode` 使用 Coding Plan 專用的 Chat、Claude Messages 和 Responses 入口，額度用盡後不會改用一般付費 API。

@@ -103,6 +103,10 @@ GPROXY_MAGIC_STRING_TRIGGER_CACHING_CREATE_1FAS5GV9R5H29T5Y2J9584K6O95M2NBVW52C9
 2. `prompt.variables`，标记方式与 Chat 的 part 相同。
 3. `input`。裸字符串会变成一条带标记的 user 消息；如果是 item 数组，则用 `input_text` 和 `output_text` 类型标记其中的 `content` 与 `output`。
 
+### OpenAI Decisions
+
+`POST /v1/decisions` 不放置标记，字符串只被移除。OpenAI 对 Decisions 请求的共享 `input` 本身就会缓存，不需要显式断点。
+
 ### Gemini
 
 Gemini 没有断点。字符串被移除，不做其他处理。
