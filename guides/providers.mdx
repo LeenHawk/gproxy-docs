@@ -118,11 +118,12 @@ and is normally not needed.
    these cookies only when it rotates the session; if step 1 issued the
    session cookies, rotation works without them.
 4. In the provider's credentials, choose **Import credentials → Cookie-Editor /
-   Cookie Header**, paste the export, and import. The entire cookie jar becomes
-   one credential. To import several accounts at once, paste their exports one
-   after another, or one Cookie header per line; each becomes its own
-   credential. For another signed-in Google identity, import
-   `{"cookies": [...], "auth_user": "1"}`; the default login index is `0`.
+   Cookie Header**, paste the export, and import. When several Google accounts are
+   signed in to the browser, one export covers all of them, and each account
+   becomes one credential named after its email and plan. To import the exports of
+   several browsers at once, paste them one after another, or one Cookie header
+   per line. To import only one account, import
+   `{"cookies": [...], "auth_user": "1"}`; login indexes start at `0`.
 
 Test the credential from its details once, then add the provider to a model
 route.
