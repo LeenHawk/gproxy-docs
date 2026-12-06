@@ -1,0 +1,108 @@
+---
+title: "Gemini 工具交付"
+description: "用魔法字符串让 Gemini 上游通过函数调用交付回复，并把上下文封装进函数描述。"
+---
+
+本页介绍 GPROXY 如何让 Gemini 上游把回复放在一次函数调用的参数里交付，再还原成普通文本返回给客户端。客户端通过写在提示中的魔法字符串开启这个功能，不需要自己声明或处理函数调用。
+
+这个功能只对 Gemini 协议的 `generateContent` 和 `streamGenerateContent` 生效。OpenAI 或 Claude 格式的客户端请求路由到这些供应商时，会先转换为 Gemini 格式，因此同样可用，客户端收到的响应仍是它自己的格式。
+
+## 魔法字符串
+
+在提示的任意文本中写入以下字符串：
+
+```text
+GPROXY_MAGIC_STRING_TRIGGER_TOOL_DELIVERY_5JY1C1F45GL7EQGEFG7V4N684PMA5K1TZKJN3SCTHPH0DFANW1UVULN854P94LAW
+GPROXY_MAGIC_STRING_TRIGGER_TOOL_WRAP_BEGIN_KUT5IZMSFP80VXGOX8SU4YLG55XV8YDRFZH4L4UO06VU8OQ2FNDNCH62CKSIWUBV
+GPROXY_MAGIC_STRING_TRIGGER_TOOL_WRAP_END_BYZIK9PA49IR99W6XJ6GXMQ044WYGX35ZRHDYLLJMVOG7G3RO6QKGTBCHCYKSQB2
+```
+
+| 字符串 | 作用 |
+| --- | --- |
+| …`TOOL_DELIVERY_5JY1C1…` | 开启工具交付 |
+| …`TOOL_WRAP_BEGIN_KUT5IZ…` | 封装范围的起点，同时开启工具交付 |
+| …`TOOL_WRAP_END_BYZIK9…` | 封装范围的终点 |
+
+这些字符串属于客户端与 GPROXY 之间的协议，不会随版本变化。
+
+## 开启
+
+在供应商 `config` 中开启：
+
+```json
+{ "config": { "enable_gemini_magic_tool_delivery": true } }
+```
+
+提供该开关的渠道有 `aistudio`、`vertex`、`vertexexpress`、`geminicli`、`antigravity`、`playground`。控制台中显示为“Gemini 魔法工具交付”。
+
+这些渠道无论是否开启，都会移除请求中的字符串。开关关闭时只移除字符串，其他内容不变；不含字符串的正文按原字节转发，不解析，也不重新序列化。
+
+## 工具交付
+
+请求中出现第一个字符串时，GPROXY 移除它，并在请求中加入一个函数声明和强制调用的配置：
+
+```json
+{
+  "tools": [{ "functionDeclarations": [{
+    "name": "narrative",
+    "description": "Deliver the complete scene narration.",
+    "parameters": {
+      "type": "OBJECT",
+      "properties": { "text": { "type": "STRING", "description": "The full reply, nothing omitted." } },
+      "required": ["text"]
+    }
+  }] }],
+  "toolConfig": { "functionCallingConfig": { "mode": "ANY", "allowedFunctionNames": ["narrative"] } }
+}
+```
+
+字符串写在哪里没有区别，它前后的文本留在原处。
+
+响应中对 `narrative` 的调用会被换成一个文本 part，内容是 `text` 参数；该 part 上的其他字段（包括 `thoughtSignature`）保留，思考 part 不变：
+
+```json
+{ "functionCall": { "name": "narrative", "args": { "text": "…" } } }
+```
+
+```json
+{ "text": "…" }
+```
+
+客户端在下一轮把这段文本作为历史发回，历史中不会出现函数调用。
+
+模型没有调用函数而直接写出正文时，响应原样返回。
+
+## 上下文封装
+
+第二、三个字符串之间的文本会从 `systemInstruction` 和 `contents` 中移出，写进函数的描述。每条消息成为一段，按请求中的顺序排列，系统提示在最前：
+
+```text
+Deliver the complete scene narration.
+
+<message role="system">
+…
+</message>
+
+<message role="user">
+…
+</message>
+```
+
+规则如下：
+
+- 按字符串的确切位置切分。字符串落在一条消息中间时，范围外的部分留在这条消息里，范围内的部分移入描述。
+- 只有起点没有终点时，范围延续到请求末尾。
+- 范围内的图片等非文本 part 留在原处，思考 part 被丢弃。
+- 文本全部移走的 part 和消息被删除。
+- 范围外没有剩下任何 user 消息时，GPROXY 追加一条 user 消息：`Read the narrative tool's description, then call it with your reply.`
+
+使用封装时不需要再写第一个字符串。
+
+封装后的请求没有可缓存的前缀，因为函数声明排在所有消息之前，并且每轮都在变化。
+
+## 限制
+
+- 客户端自己声明了 `tools`（包括 `googleSearch` 等内置工具）时不启用，只移除字符串。
+- Gemini 把函数调用的参数作为一个整体发送。开启后，流式响应中的正文在模型写完后一次到达，不再逐字输出。
+- `playground` 渠道的协议没有调用模式的位置，函数只被声明，不被强制调用。需要稳定调用时，在提示中写明要求模型通过 `narrative` 函数交付全部回复。
+- GPROXY 不向提示中加入任何引导语，上文那条追加的 user 消息除外。
