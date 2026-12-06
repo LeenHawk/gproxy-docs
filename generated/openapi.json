@@ -1734,6 +1734,28 @@
         },
         "type": "object"
       },
+      "Input_BackgroundOptions": {
+        "additionalProperties": true,
+        "properties": {
+          "completion_window": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_CompletionWindow"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "continuation_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
       "Input_Base64Source": {
         "additionalProperties": true,
         "properties": {
@@ -3779,6 +3801,42 @@
           }
         },
         "type": "object"
+      },
+      "Input_BillTo": {
+        "enum": [
+          "self",
+          "user_profile"
+        ],
+        "type": "string"
+      },
+      "Input_BillingPolicy": {
+        "additionalProperties": true,
+        "description": "Which organization is billed for the request. `user_profile` bills the\ncustomer behind the profile named in `anthropic-user-profile-id`.",
+        "properties": {
+          "bill_to": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_BillTo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "type": {
+            "$ref": "#/components/schemas/Input_BillingPolicyType"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "type": "object"
+      },
+      "Input_BillingPolicyType": {
+        "enum": [
+          "billing_policy"
+        ],
+        "type": "string"
       },
       "Input_BinaryPart": {
         "format": "binary",
@@ -6346,6 +6404,16 @@
       "Input_CompactRequestBody": {
         "additionalProperties": true,
         "properties": {
+          "image": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_ImageOptions"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "input": {
             "anyOf": [
               {
@@ -6398,6 +6466,12 @@
               {
                 "type": "null"
               }
+            ]
+          },
+          "safety_identifier": {
+            "type": [
+              "string",
+              "null"
             ]
           },
           "service_tier": {
@@ -6588,6 +6662,14 @@
           "lte",
           "in",
           "nin"
+        ],
+        "type": "string"
+      },
+      "Input_CompletionWindow": {
+        "enum": [
+          "soonest",
+          "2h",
+          "8h"
         ],
         "type": "string"
       },
@@ -8720,6 +8802,16 @@
       "Input_CountTokensRequestBody": {
         "additionalProperties": true,
         "properties": {
+          "access_programs": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_AccessPrograms"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "conversation": {
             "anyOf": [
               {
@@ -8825,10 +8917,30 @@
       "Input_CountTokensRequestBody2": {
         "additionalProperties": true,
         "properties": {
+          "billing_policy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_BillingPolicy"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "cache_control": {
             "anyOf": [
               {
                 "$ref": "#/components/schemas/Input_CacheControl"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "compaction": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_CompactionConfig"
               },
               {
                 "type": "null"
@@ -9111,6 +9223,16 @@
               }
             ]
           },
+          "complexity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_ImageComplexity2"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "frame_count": {
             "description": "GIF frame controls, as sent by Codex 0.169 Images requests.",
             "format": "uint32",
@@ -9198,6 +9320,12 @@
               }
             ]
           },
+          "safety_identifier": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "size": {
             "type": [
               "string",
@@ -9214,6 +9342,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/Input_ImageStyle"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "svg": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_SvgOptions2"
               },
               {
                 "type": "null"
@@ -11780,6 +11918,16 @@
               }
             ]
           },
+          "complexity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_ImageComplexity2"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "frame_count": {
             "description": "GIF frame controls, as sent by Codex 0.169 Images requests.",
             "format": "uint32",
@@ -11807,6 +11955,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/Input_InputFidelity2"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "markup": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_ImageReference"
               },
               {
                 "type": "null"
@@ -11883,6 +12041,12 @@
               }
             ]
           },
+          "safety_identifier": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "size": {
             "anyOf": [
               {
@@ -11897,6 +12061,16 @@
             "type": [
               "boolean",
               "null"
+            ]
+          },
+          "svg": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_SvgOptions2"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "user": {
@@ -14180,6 +14354,16 @@
               "null"
             ]
           },
+          "background_options": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_BackgroundOptions"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "context_management": {
             "items": {
               "$ref": "#/components/schemas/Input_ContextManagement"
@@ -14193,6 +14377,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/Input_ConversationParam"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "image": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_ImageOptions"
               },
               {
                 "type": "null"
@@ -14347,6 +14541,16 @@
               }
             ]
           },
+          "storage_routing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_StorageRouting"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "store": {
             "type": [
               "boolean",
@@ -14439,6 +14643,16 @@
       "Input_GenerateContentRequestBody2": {
         "additionalProperties": true,
         "properties": {
+          "billing_policy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_BillingPolicy"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "cache_control": {
             "anyOf": [
               {
@@ -15523,6 +15737,16 @@
           "source": {
             "$ref": "#/components/schemas/Input_ImageSource"
           },
+          "transformations": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_ImageTransformations"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "type": {
             "$ref": "#/components/schemas/Input_ImageBlockType"
           }
@@ -15536,6 +15760,23 @@
       "Input_ImageBlockType": {
         "enum": [
           "image"
+        ],
+        "type": "string"
+      },
+      "Input_ImageComplexity": {
+        "enum": [
+          "low",
+          "medium",
+          "high"
+        ],
+        "type": "string"
+      },
+      "Input_ImageComplexity2": {
+        "description": "Computation spent planning the image, independent of rendering quality.",
+        "enum": [
+          "low",
+          "medium",
+          "high"
         ],
         "type": "string"
       },
@@ -15557,6 +15798,14 @@
         },
         "type": "object"
       },
+      "Input_ImageContextCompression": {
+        "enum": [
+          "auto",
+          "enabled",
+          "disabled"
+        ],
+        "type": "string"
+      },
       "Input_ImageDetail": {
         "enum": [
           "low",
@@ -15570,7 +15819,8 @@
         "enum": [
           "auto",
           "low",
-          "high"
+          "high",
+          "original"
         ],
         "type": "string"
       },
@@ -15769,6 +16019,16 @@
               }
             ]
           },
+          "complexity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_ImageComplexity"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "frame_count": {
             "format": "uint32",
             "minimum": 0,
@@ -15859,6 +16119,16 @@
               "string",
               "null"
             ]
+          },
+          "svg": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_SvgOptions"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object"
@@ -15913,12 +16183,29 @@
         ],
         "type": "string"
       },
+      "Input_ImageOptions": {
+        "additionalProperties": true,
+        "properties": {
+          "context_compression": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_ImageContextCompression"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object"
+      },
       "Input_ImageOutputFormat": {
         "enum": [
           "png",
           "webp",
           "jpeg",
-          "gif"
+          "gif",
+          "svg"
         ],
         "type": "string"
       },
@@ -15927,7 +16214,8 @@
           "png",
           "jpeg",
           "webp",
-          "gif"
+          "gif",
+          "svg"
         ],
         "type": "string"
       },
@@ -16121,6 +16409,23 @@
           "natural"
         ],
         "type": "string"
+      },
+      "Input_ImageTransformations": {
+        "additionalProperties": true,
+        "description": "What the server does to an image before the model observes it; an omitted\nkey keeps that condition's default.",
+        "properties": {
+          "oversized_image": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_OversizedImage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object"
       },
       "Input_ImageUrl": {
         "additionalProperties": true,
@@ -22599,6 +22904,14 @@
         ],
         "type": "string"
       },
+      "Input_OversizedImage": {
+        "description": "`downsize` (the default) scales an image over the model's limit down;\n`error` rejects the request instead.",
+        "enum": [
+          "downsize",
+          "error"
+        ],
+        "type": "string"
+      },
       "Input_PageCitation": {
         "additionalProperties": true,
         "properties": {
@@ -25348,6 +25661,13 @@
       "Input_RealtimeAudioConfigInputNoiseReduction": {
         "additionalProperties": true,
         "properties": {
+          "strength": {
+            "description": "Input noise suppression strength, 0 to 1.",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
           "type": {
             "anyOf": [
               {
@@ -27540,6 +27860,13 @@
       "Input_RealtimeTranscriptionSessionAudioInputNoiseReduction": {
         "additionalProperties": true,
         "properties": {
+          "strength": {
+            "description": "Input noise suppression strength, 0 to 1.",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
           "type": {
             "anyOf": [
               {
@@ -28559,6 +28886,7 @@
           "code_interpreter_call.outputs",
           "computer_call_output.output.image_url",
           "file_search_call.results",
+          "web_search_call.results",
           "message.input_image.image_url",
           "message.output_text.logprobs",
           "reasoning.encrypted_content"
@@ -31753,6 +32081,18 @@
           }
         ]
       },
+      "Input_StorageRouting": {
+        "additionalProperties": true,
+        "properties": {
+          "routing_key": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
       "Input_StreamOptions": {
         "additionalProperties": true,
         "properties": {
@@ -31856,6 +32196,83 @@
           "summary_text"
         ],
         "type": "string"
+      },
+      "Input_SvgOptions": {
+        "additionalProperties": true,
+        "properties": {
+          "model": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reasoning": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_SvgReasoning"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "Input_SvgOptions2": {
+        "additionalProperties": true,
+        "description": "Model and reasoning effort used to author SVG output.",
+        "properties": {
+          "model": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reasoning": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_SvgReasoning2"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "Input_SvgReasoning": {
+        "additionalProperties": true,
+        "properties": {
+          "effort": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_ReasoningEffort"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "Input_SvgReasoning2": {
+        "additionalProperties": true,
+        "properties": {
+          "effort": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_ReasoningEffort"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object"
       },
       "Input_SystemMessage": {
         "additionalProperties": true,
@@ -35740,7 +36157,8 @@
           "unsupported_content_type",
           "too_many_requests",
           "max_uses_exceeded",
-          "unavailable"
+          "unavailable",
+          "content_too_large"
         ],
         "type": "string"
       },
@@ -41151,6 +41569,12 @@
               "null"
             ]
           },
+          "initial": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "plan": {
             "type": [
               "string",
@@ -41176,6 +41600,16 @@
           "id": {
             "type": "string"
           },
+          "image": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_ResponseImageOptions"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "object": {
             "$ref": "#/components/schemas/Output_CompactObject"
           },
@@ -41184,6 +41618,18 @@
               "$ref": "#/components/schemas/Output_ResponseOutputItem"
             },
             "type": "array"
+          },
+          "safety_identifier": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "service_tier": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "usage": {
             "$ref": "#/components/schemas/Output_ResponseUsage"
@@ -43611,6 +44057,17 @@
       "Output_CredentialCycleDto": {
         "description": "One period of one upstream window on a credential, with the USD this\ndeployment settled against it.",
         "properties": {
+          "balance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_CycleBalanceDto"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The latest balance reading linked to the cycle, for a window that\nreports a balance: balances carry no share, so they never become\nthe `sample`. Filled by the reads that list cycles from the\nobservation log; None everywhere else."
+          },
           "boundary": {
             "description": "`local` (derived here, a guess) or `observed` (reported upstream).",
             "type": "string"
@@ -43692,7 +44149,8 @@
           "closedAtMs",
           "costUsd",
           "sample",
-          "estimatedAllowanceUsd"
+          "estimatedAllowanceUsd",
+          "balance"
         ],
         "type": "object"
       },
@@ -44421,6 +44879,40 @@
           "daybreak_red"
         ],
         "type": "string"
+      },
+      "Output_CycleBalanceDto": {
+        "description": "One balance reading behind a cycle.",
+        "properties": {
+          "atMs": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "remaining": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "unit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "label",
+          "remaining",
+          "unit",
+          "atMs"
+        ],
+        "type": "object"
       },
       "Output_CycleSampleDto": {
         "description": "One upstream reading, kept on a cycle as a set taken at `atMs`.",
@@ -47844,6 +48336,16 @@
           "id": {
             "type": "string"
           },
+          "image": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_ResponseImageOptions"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "incomplete_details": {
             "anyOf": [
               {
@@ -47852,6 +48354,15 @@
               {
                 "type": "null"
               }
+            ]
+          },
+          "input_transformations": {
+            "items": {
+              "$ref": "#/components/schemas/Output_InputTransformation"
+            },
+            "type": [
+              "array",
+              "null"
             ]
           },
           "instructions": {
@@ -48025,6 +48536,16 @@
           "tool_choice": {
             "$ref": "#/components/schemas/Output_ToolChoice"
           },
+          "tool_usage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_ToolUsage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "tools": {
             "items": {
               "$ref": "#/components/schemas/Output_Tool"
@@ -48133,7 +48654,7 @@
           },
           "input_transformations": {
             "items": {
-              "$ref": "#/components/schemas/Output_InputTransformation"
+              "$ref": "#/components/schemas/Output_InputTransformation2"
             },
             "type": [
               "array",
@@ -48267,6 +48788,15 @@
           "id": {
             "type": "string"
           },
+          "metadata": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": [
+              "object",
+              "null"
+            ]
+          },
           "model": {
             "type": "string"
           },
@@ -48341,6 +48871,14 @@
               "null"
             ]
           },
+          "generation_id": {
+            "description": "Codex Images responses identify each generation and may attach\narbitrary per-image metadata (codex-api `ImageData`).",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "image_metadata": true,
           "revised_prompt": {
             "type": [
               "string",
@@ -49167,6 +49705,14 @@
         ],
         "type": "object"
       },
+      "Output_ImageComplexity": {
+        "enum": [
+          "low",
+          "medium",
+          "high"
+        ],
+        "type": "string"
+      },
       "Output_ImageDetail": {
         "enum": [
           "low",
@@ -49214,6 +49760,96 @@
             "type": "object"
           }
         ]
+      },
+      "Output_ImageGenCachedTokensDetails": {
+        "additionalProperties": true,
+        "properties": {
+          "cached_image_tokens": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "cached_text_tokens": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "cached_image_tokens",
+          "cached_text_tokens"
+        ],
+        "type": "object"
+      },
+      "Output_ImageGenTokensDetails": {
+        "additionalProperties": true,
+        "properties": {
+          "image_tokens": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "text_tokens": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "image_tokens",
+          "text_tokens"
+        ],
+        "type": "object"
+      },
+      "Output_ImageGenToolUsage": {
+        "additionalProperties": true,
+        "properties": {
+          "cached_tokens": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "cached_tokens_details": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_ImageGenCachedTokensDetails"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "input_tokens": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "input_tokens_details": {
+            "$ref": "#/components/schemas/Output_ImageGenTokensDetails"
+          },
+          "output_tokens": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "output_tokens_details": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_ImageGenTokensDetails"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "total_tokens": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "input_tokens",
+          "input_tokens_details",
+          "output_tokens",
+          "total_tokens"
+        ],
+        "type": "object"
       },
       "Output_ImageGenerationCall": {
         "additionalProperties": true,
@@ -49423,6 +50059,16 @@
               }
             ]
           },
+          "complexity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_ImageComplexity"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "frame_count": {
             "format": "uint32",
             "minimum": 0,
@@ -49513,6 +50159,16 @@
               "string",
               "null"
             ]
+          },
+          "svg": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_SvgOptions"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object"
@@ -49549,7 +50205,8 @@
           "png",
           "webp",
           "jpeg",
-          "gif"
+          "gif",
+          "svg"
         ],
         "type": "string"
       },
@@ -49558,7 +50215,8 @@
           "png",
           "jpeg",
           "webp",
-          "gif"
+          "gif",
+          "svg"
         ],
         "type": "string"
       },
@@ -49753,10 +50411,26 @@
               }
             ]
           },
+          "safety_identifier": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "size": {
             "anyOf": [
               {
                 "$ref": "#/components/schemas/Output_OutputImageSize"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "svg_usage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_SvgUsage"
               },
               {
                 "type": "null"
@@ -49864,6 +50538,15 @@
       "Output_IndirectDescriptionPrefixes": {
         "additionalProperties": true,
         "properties": {
+          "builtin_tool_namespaces": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": [
+              "object",
+              "null"
+            ]
+          },
           "mcp_servers": {
             "additionalProperties": {
               "type": "string"
@@ -50446,6 +51129,31 @@
       },
       "Output_InputTransformation": {
         "additionalProperties": true,
+        "description": "A reasoning input withheld from the model, in input order.",
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/Output_InputTransformationAction"
+          },
+          "id": {
+            "type": "string"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/Output_InputTransformationReason"
+          },
+          "type": {
+            "$ref": "#/components/schemas/Output_InputTransformationType"
+          }
+        },
+        "required": [
+          "id",
+          "action",
+          "reason",
+          "type"
+        ],
+        "type": "object"
+      },
+      "Output_InputTransformation2": {
+        "additionalProperties": true,
         "properties": {
           "path": {
             "type": "string"
@@ -50454,7 +51162,7 @@
             "$ref": "#/components/schemas/Output_ThinkingBindingMismatchReason"
           },
           "type": {
-            "$ref": "#/components/schemas/Output_InputTransformationType"
+            "$ref": "#/components/schemas/Output_InputTransformationType2"
           }
         },
         "required": [
@@ -50464,7 +51172,37 @@
         ],
         "type": "object"
       },
+      "Output_InputTransformationAction": {
+        "enum": [
+          "removed"
+        ],
+        "type": "string"
+      },
+      "Output_InputTransformationReason": {
+        "anyOf": [
+          {
+            "enum": [
+              "organization_mismatch",
+              "end_user_mismatch",
+              "model_mismatch",
+              "prefix_mismatch",
+              "turn_boundary"
+            ],
+            "type": "string"
+          },
+          {
+            "description": "Preserve a future reason verbatim.",
+            "type": "string"
+          }
+        ]
+      },
       "Output_InputTransformationType": {
+        "enum": [
+          "reasoning"
+        ],
+        "type": "string"
+      },
+      "Output_InputTransformationType2": {
         "enum": [
           "thinking_dropped",
           "thinking_mismatch_allowed",
@@ -54923,7 +55661,7 @@
           },
           "input_transformations": {
             "items": {
-              "$ref": "#/components/schemas/Output_InputTransformation"
+              "$ref": "#/components/schemas/Output_InputTransformation2"
             },
             "type": [
               "array",
@@ -55257,6 +55995,12 @@
               "null"
             ]
           },
+          "code_mode_all_tools_schema": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
           "comp_hash": {
             "type": [
               "string",
@@ -55448,6 +56192,12 @@
               {
                 "type": "null"
               }
+            ]
+          },
+          "multi_agent_tools_in_code_mode": {
+            "type": [
+              "boolean",
+              "null"
             ]
           },
           "multi_agent_version": {
@@ -56937,6 +57687,16 @@
             ]
           },
           "spawn_agent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_ToolMessage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stop_agent": {
             "anyOf": [
               {
                 "$ref": "#/components/schemas/Output_ToolMessage"
@@ -61559,6 +62319,13 @@
       "Output_RealtimeAudioConfigInputNoiseReduction": {
         "additionalProperties": true,
         "properties": {
+          "strength": {
+            "description": "Input noise suppression strength, 0 to 1.",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
           "type": {
             "anyOf": [
               {
@@ -63719,6 +64486,13 @@
       "Output_RealtimeSessionCreateResponseAudioInputNoiseReduction": {
         "additionalProperties": true,
         "properties": {
+          "strength": {
+            "description": "Input noise suppression strength, 0 to 1.",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
           "type": {
             "anyOf": [
               {
@@ -64598,6 +65372,13 @@
       "Output_RealtimeTranscriptionSessionAudioInputNoiseReduction": {
         "additionalProperties": true,
         "properties": {
+          "strength": {
+            "description": "Input noise suppression strength, 0 to 1.",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
           "type": {
             "anyOf": [
               {
@@ -64884,6 +65665,13 @@
       "Output_RealtimeTranscriptionSessionCreateResponseAudioInputNoiseReduction": {
         "additionalProperties": true,
         "properties": {
+          "strength": {
+            "description": "Input noise suppression strength, 0 to 1.",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
           "type": {
             "anyOf": [
               {
@@ -67438,6 +68226,7 @@
               "invalid_prompt",
               "data_residency_mismatch",
               "bio_policy",
+              "misalignment_policy_violation",
               "vector_store_timeout",
               "invalid_image",
               "invalid_image_format",
@@ -67695,6 +68484,26 @@
           "output",
           "status",
           "type"
+        ],
+        "type": "object"
+      },
+      "Output_ResponseImageContextCompression": {
+        "enum": [
+          "enabled",
+          "disabled"
+        ],
+        "type": "string"
+      },
+      "Output_ResponseImageOptions": {
+        "additionalProperties": true,
+        "description": "Effective image context optimization policy reported on a response.",
+        "properties": {
+          "context_compression": {
+            "$ref": "#/components/schemas/Output_ResponseImageContextCompression"
+          }
+        },
+        "required": [
+          "context_compression"
         ],
         "type": "object"
       },
@@ -73335,7 +74144,7 @@
           },
           "input_transformations": {
             "items": {
-              "$ref": "#/components/schemas/Output_InputTransformation"
+              "$ref": "#/components/schemas/Output_InputTransformation2"
             },
             "type": [
               "array",
@@ -73451,6 +74260,77 @@
           "summary_text"
         ],
         "type": "string"
+      },
+      "Output_SvgOptions": {
+        "additionalProperties": true,
+        "properties": {
+          "model": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reasoning": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_SvgReasoning"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "Output_SvgReasoning": {
+        "additionalProperties": true,
+        "properties": {
+          "effort": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_ReasoningEffort"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "Output_SvgUsage": {
+        "additionalProperties": true,
+        "description": "Token usage for SVG authoring, separate from image rendering usage.",
+        "properties": {
+          "input_tokens": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "model": {
+            "type": "string"
+          },
+          "output_tokens": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "reasoning_tokens": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "total_tokens": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "input_tokens",
+          "model",
+          "output_tokens",
+          "reasoning_tokens",
+          "total_tokens"
+        ],
+        "type": "object"
       },
       "Output_TeamDto": {
         "properties": {
@@ -74579,6 +75459,14 @@
               }
             ]
           },
+          "description_prefix_budget_bytes": {
+            "format": "uint64",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
           "functions_namespace_functions_description_prefixes": {
             "additionalProperties": {
               "type": "string"
@@ -74642,6 +75530,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/Output_NotesToolMessages"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "send_message_to_user_async": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_ToolMessage"
               },
               {
                 "type": "null"
@@ -74865,6 +75763,23 @@
           "FILE_SEARCH"
         ],
         "type": "string"
+      },
+      "Output_ToolUsage": {
+        "additionalProperties": true,
+        "description": "Usage reported by hosted tools, separate from base model `usage`.",
+        "properties": {
+          "image_gen": {
+            "$ref": "#/components/schemas/Output_ImageGenToolUsage"
+          },
+          "web_search": {
+            "$ref": "#/components/schemas/Output_WebSearchToolUsage"
+          }
+        },
+        "required": [
+          "image_gen",
+          "web_search"
+        ],
+        "type": "object"
       },
       "Output_TopCandidates": {
         "additionalProperties": true,
@@ -76865,7 +77780,8 @@
           "unsupported_content_type",
           "too_many_requests",
           "max_uses_exceeded",
-          "unavailable"
+          "unavailable",
+          "content_too_large"
         ],
         "type": "string"
       },
@@ -77215,6 +78131,19 @@
           "text_and_image"
         ],
         "type": "string"
+      },
+      "Output_WebSearchToolUsage": {
+        "additionalProperties": true,
+        "properties": {
+          "num_requests": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "num_requests"
+        ],
+        "type": "object"
       },
       "Output_WordInfo": {
         "additionalProperties": true,
