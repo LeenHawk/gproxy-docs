@@ -262,9 +262,9 @@ seconds, the saved catalogue is used. To add only some of the names, set
 `auto_refresh_models_pattern` in the provider config to a regular expression.
 A name is added when the expression matches anywhere in it, and look-ahead is
 supported, so `^(?!.*preview)claude-` adds Claude models other than previews.
-The pattern applies only to this automatic refresh. Models already saved are
-not removed, and discovery from the console or the API still returns every
-name.
+While `auto_refresh_models` is on, the pattern also narrows discovery from
+the console or the API to the matching names. Models already saved are not
+removed.
 
 <Warning>
 Discovery and `POST /admin/api/models/test` both spend a real credential and
