@@ -554,14 +554,26 @@
           }
         ],
         "credentialKinds": [
-          "oauth"
+          "oauth",
+          "api_key"
         ],
         "displayName": "Claude Code (Claude.ai)",
         "id": "claudecode",
         "loginModes": [
           "authorization_code"
         ],
-        "loginVariants": []
+        "loginVariants": [
+          {
+            "id": "claude_ai",
+            "label": "Claude account",
+            "mode": "authorization_code"
+          },
+          {
+            "id": "setup_token",
+            "label": "Long-lived token (1 year)",
+            "mode": "authorization_code"
+          }
+        ]
       },
       "services": [
         {
@@ -1628,6 +1640,24 @@
           "idempotent": true,
           "method": "GET",
           "path": "/backend-api/accounts/verified_access",
+          "transport": "http"
+        },
+        {
+          "class": {
+            "class": "catalog"
+          },
+          "idempotent": true,
+          "method": "GET",
+          "path": "/backend-api/settings/voices",
+          "transport": "http"
+        },
+        {
+          "class": {
+            "class": "restricted"
+          },
+          "idempotent": true,
+          "method": "PATCH",
+          "path": "/backend-api/settings/account_user_setting",
           "transport": "http"
         },
         {

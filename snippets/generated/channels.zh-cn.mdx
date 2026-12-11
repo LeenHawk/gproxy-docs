@@ -138,7 +138,7 @@ GPROXY 4.3.4. [下载 JSON](/generated/channels.json).
 
 ## Claude Code (Claude.ai) `claudecode`
 
-登录方式: 授权码（PKCE）. 手动添加凭证的类型: `oauth`.
+登录方式: 授权码（PKCE）. 手动添加凭证的类型: `oauth, api_key`.
 
 | 能力 | 声明支持 |
 | --- | --- |
@@ -342,7 +342,7 @@ GPROXY 4.3.4. [下载 JSON](/generated/channels.json).
 | `credential_strategy` | 字符串 | 否 | How the host picks among this provider's credentials. | — |
 | `allowed_headers` | HTTP 请求头 | 否 | Additional client headers to forward, unioned with the global allow-list and channel defaults. | — |
 
-<Accordion title="厂商服务路由 (77)">
+<Accordion title="厂商服务路由 (79)">
 
 | 方法 | 路径 | 传输方式 | 访问分类 | 幂等 |
 | --- | --- | --- | --- | --- |
@@ -353,6 +353,8 @@ GPROXY 4.3.4. [下载 JSON](/generated/channels.json).
 | `GET` | `/backend-api/wham/settings/user` | HTTP | 设置 | 是 |
 | `GET` | `/backend-api/wham/workspace-messages` | HTTP | 设置 | 是 |
 | `GET` | `/backend-api/accounts/verified_access` | HTTP | 身份 | 是 |
+| `GET` | `/backend-api/settings/voices` | HTTP | 目录 | 是 |
+| `PATCH` | `/backend-api/settings/account_user_setting` | HTTP | 受限 | 是 |
 | `GET` | `/backend-api/accounts/{account_id}/settings` | HTTP | 身份 | 是 |
 | `GET` | `/backend-api/wham/usage` | HTTP | 用量 | 是 |
 | `POST` | `/backend-api/wham/usage/thread_usage/query_v2` | HTTP | 用量 | 是 |

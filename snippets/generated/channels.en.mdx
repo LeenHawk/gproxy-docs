@@ -138,7 +138,7 @@ Login flows: API key. Manual credential kinds: `api_key`.
 
 ## Claude Code (Claude.ai) `claudecode`
 
-Login flows: Authorization code (PKCE). Manual credential kinds: `oauth`.
+Login flows: Authorization code (PKCE). Manual credential kinds: `oauth, api_key`.
 
 | Capability | Declared support |
 | --- | --- |
@@ -342,7 +342,7 @@ Login flows: Authorization code (PKCE) / Device code. Manual credential kinds: `
 | `credential_strategy` | String | No | How the host picks among this provider's credentials. | — |
 | `allowed_headers` | HTTP headers | No | Additional client headers to forward, unioned with the global allow-list and channel defaults. | — |
 
-<Accordion title="Vendor service routes (77)">
+<Accordion title="Vendor service routes (79)">
 
 | Method | Path | Transport | Access classification | Idempotent |
 | --- | --- | --- | --- | --- |
@@ -353,6 +353,8 @@ Login flows: Authorization code (PKCE) / Device code. Manual credential kinds: `
 | `GET` | `/backend-api/wham/settings/user` | HTTP | Settings | Yes |
 | `GET` | `/backend-api/wham/workspace-messages` | HTTP | Settings | Yes |
 | `GET` | `/backend-api/accounts/verified_access` | HTTP | Identity | Yes |
+| `GET` | `/backend-api/settings/voices` | HTTP | Catalogue | Yes |
+| `PATCH` | `/backend-api/settings/account_user_setting` | HTTP | Restricted | Yes |
 | `GET` | `/backend-api/accounts/{account_id}/settings` | HTTP | Identity | Yes |
 | `GET` | `/backend-api/wham/usage` | HTTP | Usage | Yes |
 | `POST` | `/backend-api/wham/usage/thread_usage/query_v2` | HTTP | Usage | Yes |

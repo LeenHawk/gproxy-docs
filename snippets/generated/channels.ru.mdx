@@ -138,7 +138,7 @@ GPROXY 4.3.4. [Скачать JSON](/generated/channels.json).
 
 ## Claude Code (Claude.ai) `claudecode`
 
-Способы входа: Код авторизации (PKCE). Типы учётных данных для ручного ввода: `oauth`.
+Способы входа: Код авторизации (PKCE). Типы учётных данных для ручного ввода: `oauth, api_key`.
 
 | Возможность | Заявленная поддержка |
 | --- | --- |
@@ -342,7 +342,7 @@ GPROXY 4.3.4. [Скачать JSON](/generated/channels.json).
 | `credential_strategy` | Строка | Нет | How the host picks among this provider's credentials. | — |
 | `allowed_headers` | HTTP-заголовки | Нет | Additional client headers to forward, unioned with the global allow-list and channel defaults. | — |
 
-<Accordion title="Сервисные маршруты провайдера (77)">
+<Accordion title="Сервисные маршруты провайдера (79)">
 
 | Метод | Путь | Транспорт | Категория доступа | Идемпотентность |
 | --- | --- | --- | --- | --- |
@@ -353,6 +353,8 @@ GPROXY 4.3.4. [Скачать JSON](/generated/channels.json).
 | `GET` | `/backend-api/wham/settings/user` | HTTP | Настройки | Да |
 | `GET` | `/backend-api/wham/workspace-messages` | HTTP | Настройки | Да |
 | `GET` | `/backend-api/accounts/verified_access` | HTTP | Идентификация | Да |
+| `GET` | `/backend-api/settings/voices` | HTTP | Каталог | Да |
+| `PATCH` | `/backend-api/settings/account_user_setting` | HTTP | Ограничено | Да |
 | `GET` | `/backend-api/accounts/{account_id}/settings` | HTTP | Идентификация | Да |
 | `GET` | `/backend-api/wham/usage` | HTTP | Использование | Да |
 | `POST` | `/backend-api/wham/usage/thread_usage/query_v2` | HTTP | Использование | Да |

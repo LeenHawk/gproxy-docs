@@ -28299,6 +28299,11 @@
             "type": "string"
           },
           {
+            "const": "disabled",
+            "description": "The Codex CLI's `persistent` effort (offered by GPT-6.3 Astra), which\nResponses calls `disabled` (`openai_models/reasoning_effort.rs`). It\ndoes not turn reasoning off.",
+            "type": "string"
+          },
+          {
             "description": "Codex custom effort is serialized as an unsigned JSON integer.",
             "format": "uint64",
             "minimum": 0,
@@ -39187,6 +39192,15 @@
       "Output_AutoReviewMessages": {
         "additionalProperties": true,
         "properties": {
+          "deny_threshold_basis_points": {
+            "format": "uint16",
+            "maximum": 65535,
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
           "node_repl_policy": {
             "type": [
               "string",
@@ -55937,6 +55951,18 @@
               "null"
             ]
           },
+          "allow_only_chatgpt_workspace_executor": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "allow_only_codex_cloud_agent_orchestrator": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
           "apply_patch_tool_type": {
             "anyOf": [
               {
@@ -56007,6 +56033,12 @@
               "null"
             ]
           },
+          "compress_skill_paths": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
           "context_window": {
             "format": "uint64",
             "minimum": 0,
@@ -56057,6 +56089,12 @@
               {
                 "type": "null"
               }
+            ]
+          },
+          "deferred_message_user_tools": {
+            "type": [
+              "boolean",
+              "null"
             ]
           },
           "description": {
@@ -56935,6 +56973,16 @@
             "type": [
               "string",
               "null"
+            ]
+          },
+          "persistent_turn_budget": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_PersistentTurnBudget"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "plugins": {
@@ -60186,6 +60234,37 @@
             ]
           }
         },
+        "type": "object"
+      },
+      "Output_PersistentTurnBudget": {
+        "additionalProperties": true,
+        "description": "Time budget for one root Persistent turn (`openai_models.rs`\n`PersistentTurnBudget`); `{{ deadline }}` in the template expands to a UTC\ntimestamp on the client.",
+        "properties": {
+          "budget_seconds": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "deadline_template": {
+            "type": "string"
+          },
+          "instructions": {
+            "type": "string"
+          },
+          "refresh_interval_seconds": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "instructions",
+          "deadline_template",
+          "budget_seconds"
+        ],
         "type": "object"
       },
       "Output_PingEvent": {
@@ -65943,6 +66022,11 @@
               "xhigh",
               "max"
             ],
+            "type": "string"
+          },
+          {
+            "const": "disabled",
+            "description": "The Codex CLI's `persistent` effort (offered by GPT-6.3 Astra), which\nResponses calls `disabled` (`openai_models/reasoning_effort.rs`). It\ndoes not turn reasoning off.",
             "type": "string"
           },
           {
