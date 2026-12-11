@@ -19,7 +19,7 @@ description: "选择渠道、添加供应商与凭证，配置登录、额度查
 | `aws_bedrock` | AWS Bedrock。接口随模型而定：Anthropic 模型走 `InvokeModel`（event-stream 转成 Claude SSE），GPT、Grok、Qwen、DeepSeek 等走 OpenAI 兼容的 Chat Completions | AWS 密钥对，或 Bedrock API key |
 | `azure` | Azure OpenAI，以及 Azure AI Foundry 托管的 Anthropic 模型 | `{"api_key"}` |
 | `claudeapi` | Anthropic 官方 API、其 OpenAI 兼容层和成本报表。未限定到单个 workspace 的密钥必须填写 `workspace_id` | `{"api_key", "quota_api_key"?, "workspace_id"?}` |
-| `claudecode` | Claude.ai 订阅，按 Claude Code CLI 的请求方式访问 | OAuth |
+| `claudecode` | Claude.ai 订阅，按 Claude Code CLI 的请求方式访问 | OAuth 登录，或 `claude setup-token` 生成的一年期 token，存为 `{"api_key"}`（不刷新，不能查询额度） |
 | `claudeweb` | claude.ai 浏览器会话，输出为 Claude Messages SSE | 会话 cookie + 组织 |
 | `cline` | Cline 自己的账号，`api.cline.bot` | `{"api_key"}` 或 OAuth |
 | `cloudflare_ai_gateway` | 通过 REST API 使用 Cloudflare AI Gateway；account 与 gateway 按凭证配置，支持 embedding、rerank、Workers AI 模型发现和余额查询 | `{"api_key", "account_id"?, "gateway_id"?}` |

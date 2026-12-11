@@ -31,7 +31,7 @@ current release.
 | `aws_bedrock` | AWS Bedrock. The wire depends on the model: `InvokeModel` for Anthropic models (the event stream is translated to Claude SSE), OpenAI-compatible Chat Completions for GPT, Grok, Qwen, DeepSeek and the rest | AWS key pair, or a Bedrock API key |
 | `azure` | Azure OpenAI, and the Anthropic models Azure AI Foundry hosts | `{"api_key"}` |
 | `claudeapi` | Anthropic's own API, its OpenAI compatibility layer and the cost report. `workspace_id` is required for a key that is not scoped to one workspace | `{"api_key", "quota_api_key"?, "workspace_id"?}` |
-| `claudecode` | A Claude.ai subscription, using the requests the Claude Code CLI makes | OAuth |
+| `claudecode` | A Claude.ai subscription, using the requests the Claude Code CLI makes | OAuth login, or a one-year token from `claude setup-token` as `{"api_key"}` (no refresh, no usage query) |
 | `claudeweb` | A claude.ai browser session, rendered as Claude Messages SSE | session cookie + organization |
 | `cline` | Cline's own account at `api.cline.bot` | `{"api_key"}` or OAuth |
 | `cloudflare_ai_gateway` | Cloudflare AI Gateway over the REST API, with account and gateway per credential; embeddings, reranking, Workers AI model discovery and the credit balance | `{"api_key", "account_id"?, "gateway_id"?}` |
