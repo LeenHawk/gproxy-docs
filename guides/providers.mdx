@@ -238,40 +238,6 @@ physical attempt is observed and priced separately by its own model, and a
 refusal that reports zero output is not billed. The final response keeps the
 top-level usage of the last attempt.
 
-### Claude Code usage-limit modes
-
-Two `claudecode` switches control what happens when the subscription runs
-into its limits. Both default to `false`.
-
-- `low_priority: true`: After a five-hour limit rejection, accept the lower-priority offer the server
-  makes. The session then sends `anthropic-usage-limit: slow` until that window
-  resets or the server ends the mode. Weekly limits and the separate
-  lower-priority allowance still apply.
-
-- `extended_usage: true`: Send `anthropic-usage-limit: extended` on tool-result continuations when paid
-  extra usage is not known to be enabled. The server decides whether grace is
-  available; it does not reset the subscription quota.
-
-A client that sends `slow` or `extended` itself is honoured even with both
-switches off; the two values are mutually exclusive. CountTokens and control
-requests never carry the header. For clients other than Claude Code, a
-tool-result message is what marks a continuation: the CLI's private task-depth
-and experiment flags are not visible to the gateway.
-
-While it is sending `slow`, GPROXY waits on `429 slot_busy` and overload
-responses and retries the same buffered request on the same credential. As in
-CLI 2.1.302, the default delay is 20 seconds with 30% jitter, and the default
-maximum wait is 20 minutes. Server hints are clamped to 5–600 seconds per delay
-and 1–360 minutes in total. The host deadline or a cancellation can end the
-wait earlier. Budget, weekly-limit and eligibility refusals are returned
-without retrying, and a response stream that has started, a body that cannot
-be replayed, or an opaque fallback-credit redemption is never replayed.
-
-The quota view also records the lower-priority and grace allowances the server
-reports. They do not block normal traffic. An explicit mode exempts only the
-subscription windows it applies to, for that request; local budgets, scoped
-model limits and upstream failure or rate-limit cooldowns still apply.
-
 ### Claude Code client identity
 
 `client_identity` selects which first-party client the `claudecode` channel
