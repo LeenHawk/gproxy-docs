@@ -58,6 +58,10 @@ Text transforms use Rust regular expressions, including `(?i)`, `(?s)`, and
 the selected JSON string values. Without paths, they operate on the whole body
 text, so make sure the result is still valid JSON.
 
+Look-ahead, look-behind and backreferences are supported. They need
+backtracking; when one match exceeds the backtrack limit, the rule leaves that
+text unchanged and a warning is logged.
+
 Header and query rules require `targetName`. `header_set` replaces the header
 value. `header_merge` merges comma-separated values and removes duplicates.
 Do not put upstream secrets in rules that other providers share.

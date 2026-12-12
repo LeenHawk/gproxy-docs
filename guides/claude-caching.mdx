@@ -152,6 +152,12 @@ Markers are placed in three places, in this order:
    items, `content` and `output` are marked using the `input_text` and
    `output_text` kinds.
 
+### OpenAI Decisions
+
+`POST /v1/decisions` places no markers; the strings are only removed.
+OpenAI already caches the shared `input` of a Decisions request without an
+explicit breakpoint.
+
 ### Gemini
 
 Gemini has no breakpoints. The strings are removed and nothing else happens.

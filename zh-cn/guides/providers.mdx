@@ -19,7 +19,7 @@ description: "选择渠道、添加供应商与凭证，配置登录、额度查
 | `aws_bedrock` | AWS Bedrock。接口随模型而定：Anthropic 模型走 `InvokeModel`（event-stream 转成 Claude SSE），GPT、Grok、Qwen、DeepSeek 等走 OpenAI 兼容的 Chat Completions | AWS 密钥对，或 Bedrock API key |
 | `azure` | Azure OpenAI，以及 Azure AI Foundry 托管的 Anthropic 模型 | `{"api_key"}` |
 | `claudeapi` | Anthropic 官方 API、其 OpenAI 兼容层和成本报表。未限定到单个 workspace 的密钥必须填写 `workspace_id` | `{"api_key", "quota_api_key"?, "workspace_id"?}` |
-| `claudecode` | Claude.ai 订阅，按 Claude Code CLI 的请求方式访问 | OAuth |
+| `claudecode` | Claude.ai 订阅，按 Claude Code CLI 的请求方式访问 | OAuth 登录，或 `claude setup-token` 生成的一年期 token，存为 `{"api_key"}`（不刷新，不能查询额度） |
 | `claudeweb` | claude.ai 浏览器会话，输出为 Claude Messages SSE | 会话 cookie + 组织 |
 | `cline` | Cline 自己的账号，`api.cline.bot` | `{"api_key"}` 或 OAuth |
 | `cloudflare_ai_gateway` | 通过 REST API 使用 Cloudflare AI Gateway；account 与 gateway 按凭证配置，支持 embedding、rerank、Workers AI 模型发现和余额查询 | `{"api_key", "account_id"?, "gateway_id"?}` |
@@ -32,6 +32,7 @@ description: "选择渠道、添加供应商与凭证，配置登录、额度查
 | `devin` | Devin（Windsurf），`server.codeium.com`：基于 protobuf 的 Connect-RPC | 会话令牌 |
 | `factory` | Factory Droid（`https://api.factory.ai`）：同一个源上的 Claude Messages、Responses、Chat Completions 和 Gemini，按模型选择；WorkOS 设备码登录；Standard 和 Droid Core 用量窗口 | `{"api_key"}` 或设备码登录 |
 | `geminicli` | 通过 Gemini CLI 使用的 Code Assist 端点访问 Google 账号 | OAuth |
+| `google_ai_plan` | 通过 Gemini API 的按用户额度端点（Interactions）使用 Google AI Ultra 订阅 | OAuth |
 | `glm` | GLM 按量付费 API，使用 ZCode 官方动态模型目录 | `{"api_key"}` |
 | `glmcode` | GLM Coding Plan：独立模型目录，Chat、Messages、Responses，订阅额度查询 | `{"api_key"}` |
 | `grokbuild` | 通过 Grok Build CLI 使用 xAI 账号 | OAuth |
@@ -81,7 +82,7 @@ curl -s -X POST http://127.0.0.1:8787/admin/api/providers \
 1. 在浏览器中登录 [AI Studio](https://aistudio.google.com/)，再打开一次 `www.google.com`。Google 在这一步才签发可轮换的会话 Cookie，缺少它们时 GPROXY 无法轮换会话。
 2. 回到 AI Studio 页面，用 Cookie-Editor 导出本站的 JSON 或 Header，包含 HttpOnly Cookie。
 3. （可选）`LSID`、`__Host-1PLSID`、`__Host-3PLSID`、`__Host-GAPS` 只属于 `accounts.google.com`，Cookie-Editor 只导出当前页面的 Cookie，拿不到它们；直接打开 `accounts.google.com` 会跳转到 `myaccount.google.com`，同样拿不到。需要时改用能跨域名导出的扩展，例如 Chrome 应用商店中 navbytes 发布的 [Cookie Editor](https://chromewebstore.google.com/detail/cookie-editor/dhdfnoenjedcedipmdoeibpnmpojjpce)：在它的 Cookie 管理器中勾选 `.google.com`、`.aistudio.google.com` 和 `accounts.google.com`，一起导出为 JSON。分成几份导出时，把它们依次粘贴，导入时会合并为同一个凭证。GPROXY 只在轮换会话时发送这几个 Cookie；第 1 步已签发会话 Cookie 时，不导入也可以轮换。
-4. 打开供应商的凭证页，选择 **导入凭证 → Cookie-Editor / Cookie Header**，粘贴并导入。整组 Cookie 会保存为一个凭证。一次导入多个账号时，把各账号的导出依次粘贴在一起，或每行一个 Cookie Header，每个账号保存为一个凭证。选择其他已登录的 Google 身份时，可导入 `{"cookies": [...], "auth_user": "1"}`；默认登录序号为 `0`。
+4. 打开供应商的凭证页，选择 **导入凭证 → Cookie-Editor / Cookie Header**，粘贴并导入。浏览器中登录了多个 Google 账号时，一份导出包含全部账号，导入后每个账号保存为一个凭证，并以邮箱和订阅等级命名。一次导入多个浏览器的导出时，把它们依次粘贴在一起，或每行一个 Cookie Header。只导入其中一个账号时，可导入 `{"cookies": [...], "auth_user": "1"}`，登录序号从 `0` 开始。
 
 导入后在凭证详情中测试一次，再把供应商加入模型路由。
 
@@ -151,19 +152,6 @@ curl -s -X POST http://127.0.0.1:8787/admin/api/providers \
 
 网关 fallback 对从其他协议转换为 Claude 的请求同样生效。它只处理 refusal，不重试任意 HTTP 错误。流式内容到达即下发；一旦已经有输出，只有上游签发了带 prefill 声明的 credit 才能继续，没有可兑现的 credit 时绝不重放服务端工具。每次实际尝试分别记录，并按各自的模型计价；报告零输出的 refusal 不计费。最终响应保留最后一次尝试的顶层 usage。
 
-### Claude Code 额度续用模式
-
-`claudecode` 渠道有两个开关，决定订阅额度用尽时的行为，默认都是 `false`。
-
-- `low_priority: true`：5 小时额度被拒绝后，接受服务端给出的低优先级方案。此后同一会话发送 `anthropic-usage-limit: slow`，直到该窗口重置或服务端结束这一模式。周额度和单独的低优先级额度仍然有效。
-- `extended_usage: true`：在未确认已开通付费额外用量时，为工具结果续轮发送 `anthropic-usage-limit: extended`。是否给予宽限由服务端决定，订阅额度不会因此重置。
-
-即使两个开关都关闭，客户端自己发送的 `slow` 或 `extended` 也会保留，两者互斥。CountTokens 和控制类请求不带这个请求头。对 Claude Code 以外的客户端，以工具结果消息判断续轮；官方 CLI 内部的任务深度和实验开关，网关拿不到。
-
-发送 `slow` 期间，GPROXY 遇到 `429 slot_busy` 和过载响应时会等待，然后在同一凭证上重试缓冲好的原始请求。与 CLI 2.1.302 一致，默认间隔 20 秒，随机浮动 30%，默认最长等待 20 分钟；服务端给出的提示值被限制在每次 5–600 秒、总计 1–360 分钟之内。宿主的截止时间或取消信号可以提前结束等待。预算耗尽、周额度耗尽和资格拒绝直接返回，不做这种重试；已经开始的响应流、无法重放的请求体和不透明的 fallback credit 兑换请求都不会重放。
-
-额度视图还会记录服务端报告的低优先级额度和宽限额度，这些额度不会拦截普通请求。显式模式只对当前请求放行它所适用的订阅窗口；本地预算、模型专属额度以及上游失败或限流的冷却仍然生效。
-
 ### Claude Code 客户端身份
 
 `client_identity` 决定 `claudecode` 渠道以哪个官方客户端的身份发出请求。两种身份都是同一个 CLI 二进制、同一个 OAuth 令牌。
@@ -225,6 +213,24 @@ Responses、Chat Completions 和 Claude Messages 都可以与 Interactions 直�
 以下功能需要原生支持 Interactions 的上游：agent、后台执行、续接保存在其他协议中的对话，以及显式的 `store: true`。把 Interactions 客户端转换到其他协议的上游时，请发送完整历史并设置 `store: false`；这时拿到的响应 id 并不对应上游保存的 Interaction。
 
 原生流式是增量返回的。跨协议的流式请求会先从上游收齐完整结果，再按客户端协议重新生成事件，因此不会缩短首个 token 的等待时间。轮询和续传读取不会重复计费累计用量；创建响应中没有用量信息的后台任务，网关不会上报其用量。
+
+### Decisions
+
+`openai` 渠道提供 OpenAI Decisions（`POST /v1/decisions`），`aistudio` 渠道提供 Gemini Decisions（`POST /v1beta/decisions`）。两种客户端都可以路由到任一上游，请求和答案会相应转换，概率来自实际作答的上游模型。
+
+OpenAI 客户端使用 Gemini 上游时：
+
+- 问题保持原有顺序和名字。没有名字的问题，或名字不能用作 Gemini 键的问题，会以占位键发送，答案仍以原名字返回。
+- 布尔类型的选项值以文本发送，返回时还原为布尔值。
+- 评分级别的 `label` 和 `description` 合并成一段描述发送。
+- user 以外的消息、工具调用及其输出会写成文本，因为 Gemini Decisions 不接受对话历史。
+- 问题 instructions 中的图片会被拒绝。提示缓存字段会被丢弃。
+
+Gemini 客户端使用 OpenAI 上游时：
+
+- 是非题的 `criteria` 会追加到 instructions 之后。
+- 音频、视频、文档输入，超过 10 级的评分，以及超过 400 个问题的请求会被拒绝。
+- 上游拒绝回答其中一个问题时，整个请求失败，因为 Gemini 的答案没有拒答类型。
 
 ### GLM
 

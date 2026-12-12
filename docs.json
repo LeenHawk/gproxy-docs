@@ -54,6 +54,7 @@
               "guides/mcp-servers",
               "guides/rules",
               "guides/claude-caching",
+              "guides/gemini-tool-delivery",
               "guides/cli-clients",
               "guides/console",
               "guides/observability"
@@ -142,6 +143,7 @@
               "zh-cn/guides/mcp-servers",
               "zh-cn/guides/rules",
               "zh-cn/guides/claude-caching",
+              "zh-cn/guides/gemini-tool-delivery",
               "zh-cn/guides/cli-clients",
               "zh-cn/guides/console",
               "zh-cn/guides/observability"
@@ -231,6 +233,7 @@
               "zh-tw/guides/mcp-servers",
               "zh-tw/guides/rules",
               "zh-tw/guides/claude-caching",
+              "zh-tw/guides/gemini-tool-delivery",
               "zh-tw/guides/cli-clients",
               "zh-tw/guides/console",
               "zh-tw/guides/observability"
@@ -319,6 +322,7 @@
               "ru/guides/mcp-servers",
               "ru/guides/rules",
               "ru/guides/claude-caching",
+              "ru/guides/gemini-tool-delivery",
               "ru/guides/cli-clients",
               "ru/guides/console",
               "ru/guides/observability"

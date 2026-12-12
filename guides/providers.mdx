@@ -31,7 +31,7 @@ current release.
 | `aws_bedrock` | AWS Bedrock. The wire depends on the model: `InvokeModel` for Anthropic models (the event stream is translated to Claude SSE), OpenAI-compatible Chat Completions for GPT, Grok, Qwen, DeepSeek and the rest | AWS key pair, or a Bedrock API key |
 | `azure` | Azure OpenAI, and the Anthropic models Azure AI Foundry hosts | `{"api_key"}` |
 | `claudeapi` | Anthropic's own API, its OpenAI compatibility layer and the cost report. `workspace_id` is required for a key that is not scoped to one workspace | `{"api_key", "quota_api_key"?, "workspace_id"?}` |
-| `claudecode` | A Claude.ai subscription, using the requests the Claude Code CLI makes | OAuth |
+| `claudecode` | A Claude.ai subscription, using the requests the Claude Code CLI makes | OAuth login, or a one-year token from `claude setup-token` as `{"api_key"}` (no refresh, no usage query) |
 | `claudeweb` | A claude.ai browser session, rendered as Claude Messages SSE | session cookie + organization |
 | `cline` | Cline's own account at `api.cline.bot` | `{"api_key"}` or OAuth |
 | `cloudflare_ai_gateway` | Cloudflare AI Gateway over the REST API, with account and gateway per credential; embeddings, reranking, Workers AI model discovery and the credit balance | `{"api_key", "account_id"?, "gateway_id"?}` |
@@ -44,6 +44,7 @@ current release.
 | `devin` | Devin (Windsurf) at `server.codeium.com`: Connect-RPC over protobuf | session token |
 | `factory` | Factory Droid (`https://api.factory.ai`): Claude Messages, Responses, Chat Completions and Gemini on one origin, chosen per model; WorkOS device login; Standard and Droid Core usage windows | `{"api_key"}` or device login |
 | `geminicli` | A Google account through the Code Assist endpoints the Gemini CLI talks to | OAuth |
+| `google_ai_plan` | A Google AI Ultra plan through the Gemini API's per-user quota endpoint (Interactions) | OAuth |
 | `glm` | GLM pay-as-you-go API, with the live official ZCode model catalogue | `{"api_key"}` |
 | `glmcode` | GLM Coding Plan: separate catalogue, Chat, Messages and Responses, subscription quota | `{"api_key"}` |
 | `grokbuild` | An xAI account through the Grok Build CLI | OAuth |
@@ -117,11 +118,12 @@ and is normally not needed.
    these cookies only when it rotates the session; if step 1 issued the
    session cookies, rotation works without them.
 4. In the provider's credentials, choose **Import credentials → Cookie-Editor /
-   Cookie Header**, paste the export, and import. The entire cookie jar becomes
-   one credential. To import several accounts at once, paste their exports one
-   after another, or one Cookie header per line; each becomes its own
-   credential. For another signed-in Google identity, import
-   `{"cookies": [...], "auth_user": "1"}`; the default login index is `0`.
+   Cookie Header**, paste the export, and import. When several Google accounts are
+   signed in to the browser, one export covers all of them, and each account
+   becomes one credential named after its email and plan. To import the exports of
+   several browsers at once, paste them one after another, or one Cookie header
+   per line. To import only one account, import
+   `{"cookies": [...], "auth_user": "1"}`; login indexes start at `0`.
 
 Test the credential from its details once, then add the provider to a model
 route.
@@ -235,40 +237,6 @@ claim, and a server tool is never replayed without a redeemable credit. Each
 physical attempt is observed and priced separately by its own model, and a
 refusal that reports zero output is not billed. The final response keeps the
 top-level usage of the last attempt.
-
-### Claude Code usage-limit modes
-
-Two `claudecode` switches control what happens when the subscription runs
-into its limits. Both default to `false`.
-
-- `low_priority: true`: After a five-hour limit rejection, accept the lower-priority offer the server
-  makes. The session then sends `anthropic-usage-limit: slow` until that window
-  resets or the server ends the mode. Weekly limits and the separate
-  lower-priority allowance still apply.
-
-- `extended_usage: true`: Send `anthropic-usage-limit: extended` on tool-result continuations when paid
-  extra usage is not known to be enabled. The server decides whether grace is
-  available; it does not reset the subscription quota.
-
-A client that sends `slow` or `extended` itself is honoured even with both
-switches off; the two values are mutually exclusive. CountTokens and control
-requests never carry the header. For clients other than Claude Code, a
-tool-result message is what marks a continuation: the CLI's private task-depth
-and experiment flags are not visible to the gateway.
-
-While it is sending `slow`, GPROXY waits on `429 slot_busy` and overload
-responses and retries the same buffered request on the same credential. As in
-CLI 2.1.302, the default delay is 20 seconds with 30% jitter, and the default
-maximum wait is 20 minutes. Server hints are clamped to 5–600 seconds per delay
-and 1–360 minutes in total. The host deadline or a cancellation can end the
-wait earlier. Budget, weekly-limit and eligibility refusals are returned
-without retrying, and a response stream that has started, a body that cannot
-be replayed, or an opaque fallback-credit redemption is never replayed.
-
-The quota view also records the lower-priority and grace allowances the server
-reports. They do not block normal traffic. An explicit mode exempts only the
-subscription windows it applies to, for that request; local budgets, scoped
-model limits and upstream failure or rate-limit cooldowns still apply.
 
 ### Claude Code client identity
 
@@ -407,6 +375,35 @@ in full from the upstream first and then replayed as the client's events, so
 it does not shorten the time to the first token. Polling and resumed
 retrieval do not bill the cumulative usage a second time. Background work
 whose creation response carries no usage is not reported by the gateway.
+
+### Decisions
+
+The `openai` channel serves OpenAI Decisions (`POST /v1/decisions`) and the
+`aistudio` channel serves Gemini Decisions (`POST /v1beta/decisions`). Either
+client can be routed to either upstream; the request and the answers are
+converted, and the probabilities are those of the upstream model that
+answered.
+
+An OpenAI client on a Gemini upstream:
+
+- Questions keep their order and names. A question with no name, or a name
+  Gemini cannot use as a key, is sent under a placeholder and answered under
+  its original name.
+- Boolean choice values are sent as text and returned as booleans.
+- A score level's `label` and `description` are sent as one description.
+- Messages other than user messages, and tool calls with their outputs, are
+  written out as text, because Gemini Decisions takes no conversation
+  history.
+- Images in question instructions are refused. Prompt-cache fields are
+  dropped.
+
+A Gemini client on an OpenAI upstream:
+
+- The `criteria` of a yes/no question are appended to its instructions.
+- Audio, video and document input, more than 10 score levels, and more than
+  400 questions are refused.
+- If the upstream refuses to answer one question, the whole request fails,
+  because a Gemini answer has no refusal type.
 
 ### GLM
 

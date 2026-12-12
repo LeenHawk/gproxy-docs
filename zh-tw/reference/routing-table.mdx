@@ -65,6 +65,7 @@ curl -s http://127.0.0.1:8787/healthz
 | `POST` | `/v1beta/models/{model}:countTokens` | `count_tokens` / `gemini` |
 | `POST` | `/v1beta/models/{model}:embedContent` | `create_embedding` / `gemini` |
 | `POST` | `/v1beta/models/{model}:batchEmbedContents` | `batch_create_embedding` / `gemini` |
+| `POST` | `/v1beta/decisions` | `create_decision` / `gemini` |
 | `POST` | `/v1beta/interactions`、`/v1/interactions` | `generate_content` / `gemini_interactions` |
 | `GET` | `/v1beta/interactions/{id}`、`/v1/interactions/{id}` | `retrieve_interaction` / `gemini_interactions` |
 | `POST` | `/v1beta/interactions/{id}/cancel`、`/v1/interactions/{id}/cancel` | `cancel_interaction` / `gemini_interactions` |
