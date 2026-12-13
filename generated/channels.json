@@ -504,20 +504,6 @@
             "required": false
           },
           {
-            "description": "Accept lower-priority offers after a full 5h window and wait for capacity like Claude Code. Off by default; the server decides eligibility and budget.",
-            "kind": "bool",
-            "name": "low_priority",
-            "placeholder": null,
-            "required": false
-          },
-          {
-            "description": "Request extended usage grace for tool-result continuations unless paid extra usage is enabled. Off by default; the server decides whether grace is available.",
-            "kind": "bool",
-            "name": "extended_usage",
-            "placeholder": null,
-            "required": false
-          },
-          {
             "description": "Client to present as: cli (default, interactive Claude Code) or agent_sdk (Claude Agent SDK: an sdk-* user agent and SDK billing turn fields).",
             "kind": "string",
             "name": "client_identity",
@@ -610,6 +596,15 @@
           "idempotent": true,
           "method": "GET",
           "path": "/api/directory/server-urls",
+          "transport": "http"
+        },
+        {
+          "class": {
+            "class": "catalog"
+          },
+          "idempotent": true,
+          "method": "GET",
+          "path": "/api/directory/server-ids",
           "transport": "http"
         },
         {
@@ -4919,5 +4914,5 @@
       "required": false
     }
   ],
-  "version": "4.3.4"
+  "version": "4.3.5"
 }
