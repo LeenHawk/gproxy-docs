@@ -1734,6 +1734,28 @@
         },
         "type": "object"
       },
+      "Input_BackgroundOptions": {
+        "additionalProperties": true,
+        "properties": {
+          "completion_window": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_CompletionWindow"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "continuation_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
       "Input_Base64Source": {
         "additionalProperties": true,
         "properties": {
@@ -3779,6 +3801,42 @@
           }
         },
         "type": "object"
+      },
+      "Input_BillTo": {
+        "enum": [
+          "self",
+          "user_profile"
+        ],
+        "type": "string"
+      },
+      "Input_BillingPolicy": {
+        "additionalProperties": true,
+        "description": "Which organization is billed for the request. `user_profile` bills the\ncustomer behind the profile named in `anthropic-user-profile-id`.",
+        "properties": {
+          "bill_to": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_BillTo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "type": {
+            "$ref": "#/components/schemas/Input_BillingPolicyType"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "type": "object"
+      },
+      "Input_BillingPolicyType": {
+        "enum": [
+          "billing_policy"
+        ],
+        "type": "string"
       },
       "Input_BinaryPart": {
         "format": "binary",
@@ -6346,6 +6404,16 @@
       "Input_CompactRequestBody": {
         "additionalProperties": true,
         "properties": {
+          "image": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_ImageOptions"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "input": {
             "anyOf": [
               {
@@ -6398,6 +6466,12 @@
               {
                 "type": "null"
               }
+            ]
+          },
+          "safety_identifier": {
+            "type": [
+              "string",
+              "null"
             ]
           },
           "service_tier": {
@@ -6588,6 +6662,14 @@
           "lte",
           "in",
           "nin"
+        ],
+        "type": "string"
+      },
+      "Input_CompletionWindow": {
+        "enum": [
+          "soonest",
+          "2h",
+          "8h"
         ],
         "type": "string"
       },
@@ -8720,6 +8802,16 @@
       "Input_CountTokensRequestBody": {
         "additionalProperties": true,
         "properties": {
+          "access_programs": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_AccessPrograms"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "conversation": {
             "anyOf": [
               {
@@ -8825,10 +8917,30 @@
       "Input_CountTokensRequestBody2": {
         "additionalProperties": true,
         "properties": {
+          "billing_policy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_BillingPolicy"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "cache_control": {
             "anyOf": [
               {
                 "$ref": "#/components/schemas/Input_CacheControl"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "compaction": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_CompactionConfig"
               },
               {
                 "type": "null"
@@ -8998,7 +9110,24 @@
           "model": {
             "type": "string"
           },
+          "prompt_cache_key": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "prompt_cache_options": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_PromptCacheOptions"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "questions": {
+            "description": "1–400 questions; answers come back in the same order.",
             "items": {
               "$ref": "#/components/schemas/Input_DecisionQuestion"
             },
@@ -9009,6 +9138,30 @@
               "string",
               "null"
             ]
+          }
+        },
+        "required": [
+          "model",
+          "input",
+          "questions"
+        ],
+        "type": "object"
+      },
+      "Input_CreateDecisionRequestBody2": {
+        "additionalProperties": true,
+        "properties": {
+          "input": {
+            "$ref": "#/components/schemas/Input_DecisionInput2"
+          },
+          "model": {
+            "type": "string"
+          },
+          "questions": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Input_DecisionQuestion2"
+            },
+            "description": "1–1,000 questions. Keys match `[A-Za-z0-9_-]+`, up to 64 characters;\nthe model never sees them.",
+            "type": "object"
           }
         },
         "required": [
@@ -9064,6 +9217,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/Input_ImageBackground2"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "complexity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_ImageComplexity2"
               },
               {
                 "type": "null"
@@ -9157,6 +9320,12 @@
               }
             ]
           },
+          "safety_identifier": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "size": {
             "type": [
               "string",
@@ -9173,6 +9342,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/Input_ImageStyle"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "svg": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_SvgOptions2"
               },
               {
                 "type": "null"
@@ -10233,6 +10412,58 @@
         ],
         "type": "string"
       },
+      "Input_DecisionAssistantContent": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "items": {
+              "$ref": "#/components/schemas/Input_DecisionAssistantPart"
+            },
+            "type": "array"
+          }
+        ],
+        "description": "Assistant content: output text and refusals."
+      },
+      "Input_DecisionAssistantPart": {
+        "oneOf": [
+          {
+            "additionalProperties": true,
+            "properties": {
+              "text": {
+                "type": "string"
+              },
+              "type": {
+                "const": "output_text",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "text"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": true,
+            "properties": {
+              "refusal": {
+                "type": "string"
+              },
+              "type": {
+                "const": "refusal",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "refusal"
+            ],
+            "type": "object"
+          }
+        ]
+      },
       "Input_DecisionBody": {
         "properties": {
           "decision": {
@@ -10283,7 +10514,202 @@
             },
             "type": "array"
           }
-        ]
+        ],
+        "description": "User content: text, images and JSON."
+      },
+      "Input_DecisionCustomToolCall": {
+        "additionalProperties": true,
+        "description": "A custom tool call the conversation made; evidence only, never run.",
+        "properties": {
+          "call_id": {
+            "type": "string"
+          },
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "input": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "namespace": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_DecisionItemStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "type": {
+            "$ref": "#/components/schemas/Input_DecisionCustomToolCallType"
+          }
+        },
+        "required": [
+          "type",
+          "call_id",
+          "name",
+          "input"
+        ],
+        "type": "object"
+      },
+      "Input_DecisionCustomToolCallOutput": {
+        "additionalProperties": true,
+        "description": "The output of a custom tool call in the same input.",
+        "properties": {
+          "call_id": {
+            "description": "Must match an earlier call's `call_id`.",
+            "type": "string"
+          },
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "output": {
+            "$ref": "#/components/schemas/Input_DecisionToolOutput"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_DecisionItemStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "type": {
+            "$ref": "#/components/schemas/Input_DecisionCustomToolCallOutputType"
+          }
+        },
+        "required": [
+          "type",
+          "call_id",
+          "output"
+        ],
+        "type": "object"
+      },
+      "Input_DecisionCustomToolCallOutputType": {
+        "enum": [
+          "custom_tool_call_output"
+        ],
+        "type": "string"
+      },
+      "Input_DecisionCustomToolCallType": {
+        "enum": [
+          "custom_tool_call"
+        ],
+        "type": "string"
+      },
+      "Input_DecisionFunctionCall": {
+        "additionalProperties": true,
+        "description": "A function call the conversation made; evidence only, never run.",
+        "properties": {
+          "arguments": {
+            "type": "string"
+          },
+          "call_id": {
+            "type": "string"
+          },
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "namespace": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_DecisionItemStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "type": {
+            "$ref": "#/components/schemas/Input_DecisionFunctionCallType"
+          }
+        },
+        "required": [
+          "type",
+          "call_id",
+          "name",
+          "arguments"
+        ],
+        "type": "object"
+      },
+      "Input_DecisionFunctionCallOutput": {
+        "additionalProperties": true,
+        "description": "The output of a function call in the same input.",
+        "properties": {
+          "call_id": {
+            "description": "Must match an earlier call's `call_id`.",
+            "type": "string"
+          },
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "output": {
+            "$ref": "#/components/schemas/Input_DecisionToolOutput"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_DecisionItemStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "type": {
+            "$ref": "#/components/schemas/Input_DecisionFunctionCallOutputType"
+          }
+        },
+        "required": [
+          "type",
+          "call_id",
+          "output"
+        ],
+        "type": "object"
+      },
+      "Input_DecisionFunctionCallOutputType": {
+        "enum": [
+          "function_call_output"
+        ],
+        "type": "string"
+      },
+      "Input_DecisionFunctionCallType": {
+        "enum": [
+          "function_call"
+        ],
+        "type": "string"
       },
       "Input_DecisionImageDetail": {
         "enum": [
@@ -10301,39 +10727,522 @@
           },
           {
             "items": {
-              "$ref": "#/components/schemas/Input_DecisionInputMessage"
+              "$ref": "#/components/schemas/Input_DecisionInputItem"
             },
             "type": "array"
           }
-        ]
+        ],
+        "description": "Evidence shared by every question: a text string, or messages and tool\ncalls with their outputs in order."
+      },
+      "Input_DecisionInput2": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "$ref": "#/components/schemas/Input_InteractionContent"
+          },
+          {
+            "items": {
+              "$ref": "#/components/schemas/Input_InteractionContent"
+            },
+            "type": "array"
+          }
+        ],
+        "description": "Shared context for every question. Tool-call, tool-result and thought\nblocks are refused upstream."
+      },
+      "Input_DecisionInputItem": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/Input_DecisionFunctionCall"
+          },
+          {
+            "$ref": "#/components/schemas/Input_DecisionFunctionCallOutput"
+          },
+          {
+            "$ref": "#/components/schemas/Input_DecisionCustomToolCall"
+          },
+          {
+            "$ref": "#/components/schemas/Input_DecisionCustomToolCallOutput"
+          },
+          {
+            "$ref": "#/components/schemas/Input_DecisionInputMessage"
+          }
+        ],
+        "description": "Tool items carry a required `type`; a message is told apart by its `role`\nand may omit `type`."
       },
       "Input_DecisionInputMessage": {
+        "description": "What a message may contain depends on its role. Upstream treats a system\nmessage as a developer message.",
+        "oneOf": [
+          {
+            "additionalProperties": true,
+            "properties": {
+              "content": {
+                "$ref": "#/components/schemas/Input_DecisionContent"
+              },
+              "role": {
+                "const": "user",
+                "type": "string"
+              },
+              "type": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Input_DecisionMessageType"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "role",
+              "content"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": true,
+            "properties": {
+              "content": {
+                "$ref": "#/components/schemas/Input_DecisionTextContent"
+              },
+              "role": {
+                "const": "developer",
+                "type": "string"
+              },
+              "type": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Input_DecisionMessageType"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "role",
+              "content"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": true,
+            "properties": {
+              "content": {
+                "$ref": "#/components/schemas/Input_DecisionTextContent"
+              },
+              "role": {
+                "const": "system",
+                "type": "string"
+              },
+              "type": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Input_DecisionMessageType"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "role",
+              "content"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": true,
+            "properties": {
+              "content": {
+                "$ref": "#/components/schemas/Input_DecisionAssistantContent"
+              },
+              "phase": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Input_MessagePhase"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "role": {
+                "const": "assistant",
+                "type": "string"
+              },
+              "type": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Input_DecisionMessageType"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "role",
+              "content"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "Input_DecisionInputPart": {
+        "oneOf": [
+          {
+            "additionalProperties": true,
+            "properties": {
+              "prompt_cache_breakpoint": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Input_PromptCacheBreakpoint"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "text": {
+                "type": "string"
+              },
+              "type": {
+                "const": "input_text",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "text"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": true,
+            "properties": {
+              "detail": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Input_DecisionImageDetail"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "image_url": {
+                "description": "A base64 data URL or a public HTTP(S) URL; file IDs are refused.",
+                "type": "string"
+              },
+              "prompt_cache_breakpoint": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Input_PromptCacheBreakpoint"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "type": {
+                "const": "input_image",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "image_url"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": true,
+            "description": "A JSON object or array of objects, rendered as text. Keys such as\n`role` or `image_url` inside `data` are ordinary data.",
+            "properties": {
+              "data": true,
+              "type": {
+                "const": "input_json",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "data"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "Input_DecisionInputTextPart": {
+        "oneOf": [
+          {
+            "additionalProperties": true,
+            "properties": {
+              "prompt_cache_breakpoint": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Input_PromptCacheBreakpoint"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "text": {
+                "type": "string"
+              },
+              "type": {
+                "const": "input_text",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "text"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "Input_DecisionInstructions": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "items": {
+              "$ref": "#/components/schemas/Input_DecisionQuestionPart"
+            },
+            "type": "array"
+          }
+        ],
+        "description": "A question's instructions: text, or parts that give this question its own\nimages or JSON. Parts sit directly here, without a message wrapper, and\ntake no cache breakpoint."
+      },
+      "Input_DecisionInstructions2": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "$ref": "#/components/schemas/Input_DecisionTextContent2"
+          },
+          {
+            "items": {
+              "$ref": "#/components/schemas/Input_DecisionTextContent2"
+            },
+            "type": "array"
+          }
+        ],
+        "description": "A question's instructions. Text only; adjacent blocks are concatenated\nwith no separator."
+      },
+      "Input_DecisionItemStatus": {
+        "enum": [
+          "in_progress",
+          "completed",
+          "incomplete"
+        ],
+        "type": "string"
+      },
+      "Input_DecisionMessageType": {
+        "enum": [
+          "message"
+        ],
+        "type": "string"
+      },
+      "Input_DecisionNoulCriteria": {
         "additionalProperties": true,
         "properties": {
-          "content": {
-            "$ref": "#/components/schemas/Input_DecisionContent"
+          "false_description": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
-          "role": {
-            "$ref": "#/components/schemas/Input_DecisionRole"
-          },
-          "type": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Input_DecisionMessageType"
-              },
-              {
-                "type": "null"
-              }
+          "true_description": {
+            "type": [
+              "string",
+              "null"
             ]
           }
         },
-        "required": [
-          "role",
-          "content"
-        ],
         "type": "object"
       },
-      "Input_DecisionInputPart": {
+      "Input_DecisionQuestion": {
+        "oneOf": [
+          {
+            "additionalProperties": true,
+            "properties": {
+              "instructions": {
+                "$ref": "#/components/schemas/Input_DecisionInstructions"
+              },
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "type": {
+                "const": "predicate",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "instructions"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": true,
+            "properties": {
+              "choices": {
+                "items": {
+                  "$ref": "#/components/schemas/Input_DecisionChoice"
+                },
+                "type": "array"
+              },
+              "instructions": {
+                "$ref": "#/components/schemas/Input_DecisionInstructions"
+              },
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "type": {
+                "const": "choice",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "instructions",
+              "choices"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": true,
+            "properties": {
+              "instructions": {
+                "$ref": "#/components/schemas/Input_DecisionInstructions"
+              },
+              "levels": {
+                "items": {
+                  "$ref": "#/components/schemas/Input_DecisionScoreLevel"
+                },
+                "type": "array"
+              },
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "type": {
+                "const": "score",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "instructions",
+              "levels"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "Input_DecisionQuestion2": {
+        "oneOf": [
+          {
+            "additionalProperties": true,
+            "description": "Yes or no. Criteria say what yes and no mean when the question alone\nis ambiguous.",
+            "properties": {
+              "criteria": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Input_DecisionNoulCriteria"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "instructions": {
+                "$ref": "#/components/schemas/Input_DecisionInstructions2"
+              },
+              "type": {
+                "const": "noul",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "instructions"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": true,
+            "description": "One of 2–255 options: option id to a description of when it applies,\nempty when the id explains itself. Upstream sorts the ids in UTF-8\nbyte order.",
+            "properties": {
+              "criteria": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "instructions": {
+                "$ref": "#/components/schemas/Input_DecisionInstructions2"
+              },
+              "type": {
+                "const": "choice",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "instructions",
+              "criteria"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": true,
+            "description": "2–255 non-empty level descriptions from lowest to highest, indexed\nfrom 0.",
+            "properties": {
+              "criteria": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "instructions": {
+                "$ref": "#/components/schemas/Input_DecisionInstructions2"
+              },
+              "type": {
+                "const": "score",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "instructions",
+              "criteria"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "Input_DecisionQuestionPart": {
         "oneOf": [
           {
             "additionalProperties": true,
@@ -10378,107 +11287,23 @@
               "image_url"
             ],
             "type": "object"
-          }
-        ]
-      },
-      "Input_DecisionMessageType": {
-        "enum": [
-          "message"
-        ],
-        "type": "string"
-      },
-      "Input_DecisionQuestion": {
-        "oneOf": [
-          {
-            "additionalProperties": true,
-            "properties": {
-              "instructions": {
-                "type": "string"
-              },
-              "name": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "type": {
-                "const": "predicate",
-                "type": "string"
-              }
-            },
-            "required": [
-              "type",
-              "instructions"
-            ],
-            "type": "object"
           },
           {
             "additionalProperties": true,
             "properties": {
-              "choices": {
-                "items": {
-                  "$ref": "#/components/schemas/Input_DecisionChoice"
-                },
-                "type": "array"
-              },
-              "instructions": {
-                "type": "string"
-              },
-              "name": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
+              "data": true,
               "type": {
-                "const": "choice",
+                "const": "input_json",
                 "type": "string"
               }
             },
             "required": [
               "type",
-              "instructions",
-              "choices"
-            ],
-            "type": "object"
-          },
-          {
-            "additionalProperties": true,
-            "properties": {
-              "instructions": {
-                "type": "string"
-              },
-              "levels": {
-                "items": {
-                  "$ref": "#/components/schemas/Input_DecisionScoreLevel"
-                },
-                "type": "array"
-              },
-              "name": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "type": {
-                "const": "score",
-                "type": "string"
-              }
-            },
-            "required": [
-              "type",
-              "instructions",
-              "levels"
+              "data"
             ],
             "type": "object"
           }
         ]
-      },
-      "Input_DecisionRole": {
-        "enum": [
-          "user"
-        ],
-        "type": "string"
       },
       "Input_DecisionScoreLevel": {
         "additionalProperties": true,
@@ -10497,6 +11322,120 @@
           "label"
         ],
         "type": "object"
+      },
+      "Input_DecisionTextContent": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "items": {
+              "$ref": "#/components/schemas/Input_DecisionInputTextPart"
+            },
+            "type": "array"
+          }
+        ],
+        "description": "Developer and system content: input text only."
+      },
+      "Input_DecisionTextContent2": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/Input_InteractionText",
+            "properties": {
+              "type": {
+                "const": "text",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "Input_DecisionToolOutput": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "items": {
+              "$ref": "#/components/schemas/Input_DecisionToolOutputPart"
+            },
+            "type": "array"
+          }
+        ],
+        "description": "Tool output evidence: text and images."
+      },
+      "Input_DecisionToolOutputPart": {
+        "oneOf": [
+          {
+            "additionalProperties": true,
+            "properties": {
+              "prompt_cache_breakpoint": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Input_PromptCacheBreakpoint"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "text": {
+                "type": "string"
+              },
+              "type": {
+                "const": "input_text",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "text"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": true,
+            "properties": {
+              "detail": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Input_DecisionImageDetail"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "image_url": {
+                "description": "A base64 data URL or a public HTTP(S) URL; file IDs are refused.",
+                "type": "string"
+              },
+              "prompt_cache_breakpoint": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Input_PromptCacheBreakpoint"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "type": {
+                "const": "input_image",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "image_url"
+            ],
+            "type": "object"
+          }
+        ]
       },
       "Input_DefaultFallbacks": {
         "enum": [
@@ -10979,6 +11918,16 @@
               }
             ]
           },
+          "complexity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_ImageComplexity2"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "frame_count": {
             "description": "GIF frame controls, as sent by Codex 0.169 Images requests.",
             "format": "uint32",
@@ -11006,6 +11955,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/Input_InputFidelity2"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "markup": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_ImageReference"
               },
               {
                 "type": "null"
@@ -11082,6 +12041,12 @@
               }
             ]
           },
+          "safety_identifier": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "size": {
             "anyOf": [
               {
@@ -11096,6 +12061,16 @@
             "type": [
               "boolean",
               "null"
+            ]
+          },
+          "svg": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_SvgOptions2"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "user": {
@@ -13379,6 +14354,16 @@
               "null"
             ]
           },
+          "background_options": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_BackgroundOptions"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "context_management": {
             "items": {
               "$ref": "#/components/schemas/Input_ContextManagement"
@@ -13392,6 +14377,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/Input_ConversationParam"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "image": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_ImageOptions"
               },
               {
                 "type": "null"
@@ -13546,6 +14541,16 @@
               }
             ]
           },
+          "storage_routing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_StorageRouting"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "store": {
             "type": [
               "boolean",
@@ -13638,6 +14643,16 @@
       "Input_GenerateContentRequestBody2": {
         "additionalProperties": true,
         "properties": {
+          "billing_policy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_BillingPolicy"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "cache_control": {
             "anyOf": [
               {
@@ -14722,6 +15737,16 @@
           "source": {
             "$ref": "#/components/schemas/Input_ImageSource"
           },
+          "transformations": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_ImageTransformations"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "type": {
             "$ref": "#/components/schemas/Input_ImageBlockType"
           }
@@ -14735,6 +15760,23 @@
       "Input_ImageBlockType": {
         "enum": [
           "image"
+        ],
+        "type": "string"
+      },
+      "Input_ImageComplexity": {
+        "enum": [
+          "low",
+          "medium",
+          "high"
+        ],
+        "type": "string"
+      },
+      "Input_ImageComplexity2": {
+        "description": "Computation spent planning the image, independent of rendering quality.",
+        "enum": [
+          "low",
+          "medium",
+          "high"
         ],
         "type": "string"
       },
@@ -14756,6 +15798,14 @@
         },
         "type": "object"
       },
+      "Input_ImageContextCompression": {
+        "enum": [
+          "auto",
+          "enabled",
+          "disabled"
+        ],
+        "type": "string"
+      },
       "Input_ImageDetail": {
         "enum": [
           "low",
@@ -14769,7 +15819,8 @@
         "enum": [
           "auto",
           "low",
-          "high"
+          "high",
+          "original"
         ],
         "type": "string"
       },
@@ -14968,6 +16019,16 @@
               }
             ]
           },
+          "complexity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_ImageComplexity"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "frame_count": {
             "format": "uint32",
             "minimum": 0,
@@ -15058,6 +16119,16 @@
               "string",
               "null"
             ]
+          },
+          "svg": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_SvgOptions"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object"
@@ -15112,12 +16183,29 @@
         ],
         "type": "string"
       },
+      "Input_ImageOptions": {
+        "additionalProperties": true,
+        "properties": {
+          "context_compression": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_ImageContextCompression"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object"
+      },
       "Input_ImageOutputFormat": {
         "enum": [
           "png",
           "webp",
           "jpeg",
-          "gif"
+          "gif",
+          "svg"
         ],
         "type": "string"
       },
@@ -15126,7 +16214,8 @@
           "png",
           "jpeg",
           "webp",
-          "gif"
+          "gif",
+          "svg"
         ],
         "type": "string"
       },
@@ -15320,6 +16409,23 @@
           "natural"
         ],
         "type": "string"
+      },
+      "Input_ImageTransformations": {
+        "additionalProperties": true,
+        "description": "What the server does to an image before the model observes it; an omitted\nkey keeps that condition's default.",
+        "properties": {
+          "oversized_image": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_OversizedImage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object"
       },
       "Input_ImageUrl": {
         "additionalProperties": true,
@@ -21798,6 +22904,14 @@
         ],
         "type": "string"
       },
+      "Input_OversizedImage": {
+        "description": "`downsize` (the default) scales an image over the model's limit down;\n`error` rejects the request instead.",
+        "enum": [
+          "downsize",
+          "error"
+        ],
+        "type": "string"
+      },
       "Input_PageCitation": {
         "additionalProperties": true,
         "properties": {
@@ -24547,6 +25661,13 @@
       "Input_RealtimeAudioConfigInputNoiseReduction": {
         "additionalProperties": true,
         "properties": {
+          "strength": {
+            "description": "Input noise suppression strength, 0 to 1.",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
           "type": {
             "anyOf": [
               {
@@ -26739,6 +27860,13 @@
       "Input_RealtimeTranscriptionSessionAudioInputNoiseReduction": {
         "additionalProperties": true,
         "properties": {
+          "strength": {
+            "description": "Input noise suppression strength, 0 to 1.",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
           "type": {
             "anyOf": [
               {
@@ -27168,6 +28296,11 @@
               "xhigh",
               "max"
             ],
+            "type": "string"
+          },
+          {
+            "const": "disabled",
+            "description": "The Codex CLI's `persistent` effort (offered by GPT-6.3 Astra), which\nResponses calls `disabled` (`openai_models/reasoning_effort.rs`). It\ndoes not turn reasoning off.",
             "type": "string"
           },
           {
@@ -27758,6 +28891,7 @@
           "code_interpreter_call.outputs",
           "computer_call_output.output.image_url",
           "file_search_call.results",
+          "web_search_call.results",
           "message.input_image.image_url",
           "message.output_text.logprobs",
           "reasoning.encrypted_content"
@@ -30952,6 +32086,18 @@
           }
         ]
       },
+      "Input_StorageRouting": {
+        "additionalProperties": true,
+        "properties": {
+          "routing_key": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
       "Input_StreamOptions": {
         "additionalProperties": true,
         "properties": {
@@ -31055,6 +32201,83 @@
           "summary_text"
         ],
         "type": "string"
+      },
+      "Input_SvgOptions": {
+        "additionalProperties": true,
+        "properties": {
+          "model": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reasoning": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_SvgReasoning"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "Input_SvgOptions2": {
+        "additionalProperties": true,
+        "description": "Model and reasoning effort used to author SVG output.",
+        "properties": {
+          "model": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reasoning": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_SvgReasoning2"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "Input_SvgReasoning": {
+        "additionalProperties": true,
+        "properties": {
+          "effort": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_ReasoningEffort"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "Input_SvgReasoning2": {
+        "additionalProperties": true,
+        "properties": {
+          "effort": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_ReasoningEffort"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object"
       },
       "Input_SystemMessage": {
         "additionalProperties": true,
@@ -34939,7 +36162,8 @@
           "unsupported_content_type",
           "too_many_requests",
           "max_uses_exceeded",
-          "unavailable"
+          "unavailable",
+          "content_too_large"
         ],
         "type": "string"
       },
@@ -37968,6 +39192,15 @@
       "Output_AutoReviewMessages": {
         "additionalProperties": true,
         "properties": {
+          "deny_threshold_basis_points": {
+            "format": "uint16",
+            "maximum": 65535,
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
           "node_repl_policy": {
             "type": [
               "string",
@@ -40350,6 +41583,12 @@
               "null"
             ]
           },
+          "initial": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "plan": {
             "type": [
               "string",
@@ -40375,6 +41614,16 @@
           "id": {
             "type": "string"
           },
+          "image": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_ResponseImageOptions"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "object": {
             "$ref": "#/components/schemas/Output_CompactObject"
           },
@@ -40383,6 +41632,18 @@
               "$ref": "#/components/schemas/Output_ResponseOutputItem"
             },
             "type": "array"
+          },
+          "safety_identifier": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "service_tier": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "usage": {
             "$ref": "#/components/schemas/Output_ResponseUsage"
@@ -42644,6 +43905,33 @@
         ],
         "type": "object"
       },
+      "Output_CreateDecisionResponseBody2": {
+        "additionalProperties": true,
+        "properties": {
+          "answers": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Output_DecisionAnswer2"
+            },
+            "description": "One answer per question, under the question's key.",
+            "type": "object"
+          },
+          "prompt_feedback": true,
+          "usage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_InteractionUsage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "answers"
+        ],
+        "type": "object"
+      },
       "Output_CreateEmbeddingResponseBody": {
         "additionalProperties": true,
         "properties": {
@@ -42783,6 +44071,17 @@
       "Output_CredentialCycleDto": {
         "description": "One period of one upstream window on a credential, with the USD this\ndeployment settled against it.",
         "properties": {
+          "balance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_CycleBalanceDto"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The latest balance reading linked to the cycle, for a window that\nreports a balance: balances carry no share, so they never become\nthe `sample`. Filled by the reads that list cycles from the\nobservation log; None everywhere else."
+          },
           "boundary": {
             "description": "`local` (derived here, a guess) or `observed` (reported upstream).",
             "type": "string"
@@ -42864,7 +44163,8 @@
           "closedAtMs",
           "costUsd",
           "sample",
-          "estimatedAllowanceUsd"
+          "estimatedAllowanceUsd",
+          "balance"
         ],
         "type": "object"
       },
@@ -43594,6 +44894,40 @@
         ],
         "type": "string"
       },
+      "Output_CycleBalanceDto": {
+        "description": "One balance reading behind a cycle.",
+        "properties": {
+          "atMs": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "remaining": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "unit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "label",
+          "remaining",
+          "unit",
+          "atMs"
+        ],
+        "type": "object"
+      },
       "Output_CycleSampleDto": {
         "description": "One upstream reading, kept on a cycle as a set taken at `atMs`.",
         "properties": {
@@ -43755,6 +45089,114 @@
           }
         ]
       },
+      "Output_DecisionAnswer2": {
+        "description": "Probabilities are calibrated; `confidence` is the top outcome's\nprobability, `max(noul, 1 - noul)` for a yes/no answer.",
+        "oneOf": [
+          {
+            "additionalProperties": true,
+            "properties": {
+              "confidence": {
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "noul": {
+                "description": "Probability of yes, always within 0.01–0.99.",
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "type": {
+                "const": "noul",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": true,
+            "properties": {
+              "choice": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "confidence": {
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "probabilities": {
+                "additionalProperties": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              "type": {
+                "const": "choice",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": true,
+            "properties": {
+              "confidence": {
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "legend": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Level index to the level's description.",
+                "type": "object"
+              },
+              "probabilities": {
+                "additionalProperties": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              "score": {
+                "description": "Probability-weighted average of the level indices.",
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "type": {
+                "const": "score",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "type": "object"
+          }
+        ]
+      },
       "Output_DecisionChoice": {
         "additionalProperties": true,
         "properties": {
@@ -43800,13 +45242,36 @@
           }
         ]
       },
+      "Output_DecisionImageDetail": {
+        "enum": [
+          "low",
+          "high",
+          "auto",
+          "original"
+        ],
+        "type": "string"
+      },
+      "Output_DecisionInstructions": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "items": {
+              "$ref": "#/components/schemas/Output_DecisionQuestionPart"
+            },
+            "type": "array"
+          }
+        ],
+        "description": "A question's instructions: text, or parts that give this question its own\nimages or JSON. Parts sit directly here, without a message wrapper, and\ntake no cache breakpoint."
+      },
       "Output_DecisionQuestion": {
         "oneOf": [
           {
             "additionalProperties": true,
             "properties": {
               "instructions": {
-                "type": "string"
+                "$ref": "#/components/schemas/Output_DecisionInstructions"
               },
               "name": {
                 "type": [
@@ -43835,7 +45300,7 @@
                 "type": "array"
               },
               "instructions": {
-                "type": "string"
+                "$ref": "#/components/schemas/Output_DecisionInstructions"
               },
               "name": {
                 "type": [
@@ -43859,7 +45324,7 @@
             "additionalProperties": true,
             "properties": {
               "instructions": {
-                "type": "string"
+                "$ref": "#/components/schemas/Output_DecisionInstructions"
               },
               "levels": {
                 "items": {
@@ -43882,6 +45347,69 @@
               "type",
               "instructions",
               "levels"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "Output_DecisionQuestionPart": {
+        "oneOf": [
+          {
+            "additionalProperties": true,
+            "properties": {
+              "text": {
+                "type": "string"
+              },
+              "type": {
+                "const": "input_text",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "text"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": true,
+            "properties": {
+              "detail": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Output_DecisionImageDetail"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "image_url": {
+                "type": "string"
+              },
+              "type": {
+                "const": "input_image",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "image_url"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": true,
+            "properties": {
+              "data": true,
+              "type": {
+                "const": "input_json",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "data"
             ],
             "type": "object"
           }
@@ -46822,6 +48350,16 @@
           "id": {
             "type": "string"
           },
+          "image": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_ResponseImageOptions"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "incomplete_details": {
             "anyOf": [
               {
@@ -46830,6 +48368,15 @@
               {
                 "type": "null"
               }
+            ]
+          },
+          "input_transformations": {
+            "items": {
+              "$ref": "#/components/schemas/Output_InputTransformation"
+            },
+            "type": [
+              "array",
+              "null"
             ]
           },
           "instructions": {
@@ -47003,6 +48550,16 @@
           "tool_choice": {
             "$ref": "#/components/schemas/Output_ToolChoice"
           },
+          "tool_usage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_ToolUsage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "tools": {
             "items": {
               "$ref": "#/components/schemas/Output_Tool"
@@ -47111,7 +48668,7 @@
           },
           "input_transformations": {
             "items": {
-              "$ref": "#/components/schemas/Output_InputTransformation"
+              "$ref": "#/components/schemas/Output_InputTransformation2"
             },
             "type": [
               "array",
@@ -47245,6 +48802,15 @@
           "id": {
             "type": "string"
           },
+          "metadata": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": [
+              "object",
+              "null"
+            ]
+          },
           "model": {
             "type": "string"
           },
@@ -47319,6 +48885,14 @@
               "null"
             ]
           },
+          "generation_id": {
+            "description": "Codex Images responses identify each generation and may attach\narbitrary per-image metadata (codex-api `ImageData`).",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "image_metadata": true,
           "revised_prompt": {
             "type": [
               "string",
@@ -48145,6 +49719,14 @@
         ],
         "type": "object"
       },
+      "Output_ImageComplexity": {
+        "enum": [
+          "low",
+          "medium",
+          "high"
+        ],
+        "type": "string"
+      },
       "Output_ImageDetail": {
         "enum": [
           "low",
@@ -48192,6 +49774,96 @@
             "type": "object"
           }
         ]
+      },
+      "Output_ImageGenCachedTokensDetails": {
+        "additionalProperties": true,
+        "properties": {
+          "cached_image_tokens": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "cached_text_tokens": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "cached_image_tokens",
+          "cached_text_tokens"
+        ],
+        "type": "object"
+      },
+      "Output_ImageGenTokensDetails": {
+        "additionalProperties": true,
+        "properties": {
+          "image_tokens": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "text_tokens": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "image_tokens",
+          "text_tokens"
+        ],
+        "type": "object"
+      },
+      "Output_ImageGenToolUsage": {
+        "additionalProperties": true,
+        "properties": {
+          "cached_tokens": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "cached_tokens_details": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_ImageGenCachedTokensDetails"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "input_tokens": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "input_tokens_details": {
+            "$ref": "#/components/schemas/Output_ImageGenTokensDetails"
+          },
+          "output_tokens": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "output_tokens_details": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_ImageGenTokensDetails"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "total_tokens": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "input_tokens",
+          "input_tokens_details",
+          "output_tokens",
+          "total_tokens"
+        ],
+        "type": "object"
       },
       "Output_ImageGenerationCall": {
         "additionalProperties": true,
@@ -48401,6 +50073,16 @@
               }
             ]
           },
+          "complexity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_ImageComplexity"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "frame_count": {
             "format": "uint32",
             "minimum": 0,
@@ -48491,6 +50173,16 @@
               "string",
               "null"
             ]
+          },
+          "svg": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_SvgOptions"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object"
@@ -48527,7 +50219,8 @@
           "png",
           "webp",
           "jpeg",
-          "gif"
+          "gif",
+          "svg"
         ],
         "type": "string"
       },
@@ -48536,7 +50229,8 @@
           "png",
           "jpeg",
           "webp",
-          "gif"
+          "gif",
+          "svg"
         ],
         "type": "string"
       },
@@ -48731,10 +50425,26 @@
               }
             ]
           },
+          "safety_identifier": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "size": {
             "anyOf": [
               {
                 "$ref": "#/components/schemas/Output_OutputImageSize"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "svg_usage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_SvgUsage"
               },
               {
                 "type": "null"
@@ -48842,6 +50552,15 @@
       "Output_IndirectDescriptionPrefixes": {
         "additionalProperties": true,
         "properties": {
+          "builtin_tool_namespaces": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": [
+              "object",
+              "null"
+            ]
+          },
           "mcp_servers": {
             "additionalProperties": {
               "type": "string"
@@ -49424,6 +51143,31 @@
       },
       "Output_InputTransformation": {
         "additionalProperties": true,
+        "description": "A reasoning input withheld from the model, in input order.",
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/Output_InputTransformationAction"
+          },
+          "id": {
+            "type": "string"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/Output_InputTransformationReason"
+          },
+          "type": {
+            "$ref": "#/components/schemas/Output_InputTransformationType"
+          }
+        },
+        "required": [
+          "id",
+          "action",
+          "reason",
+          "type"
+        ],
+        "type": "object"
+      },
+      "Output_InputTransformation2": {
+        "additionalProperties": true,
         "properties": {
           "path": {
             "type": "string"
@@ -49432,7 +51176,7 @@
             "$ref": "#/components/schemas/Output_ThinkingBindingMismatchReason"
           },
           "type": {
-            "$ref": "#/components/schemas/Output_InputTransformationType"
+            "$ref": "#/components/schemas/Output_InputTransformationType2"
           }
         },
         "required": [
@@ -49442,7 +51186,37 @@
         ],
         "type": "object"
       },
+      "Output_InputTransformationAction": {
+        "enum": [
+          "removed"
+        ],
+        "type": "string"
+      },
+      "Output_InputTransformationReason": {
+        "anyOf": [
+          {
+            "enum": [
+              "organization_mismatch",
+              "end_user_mismatch",
+              "model_mismatch",
+              "prefix_mismatch",
+              "turn_boundary"
+            ],
+            "type": "string"
+          },
+          {
+            "description": "Preserve a future reason verbatim.",
+            "type": "string"
+          }
+        ]
+      },
       "Output_InputTransformationType": {
+        "enum": [
+          "reasoning"
+        ],
+        "type": "string"
+      },
+      "Output_InputTransformationType2": {
         "enum": [
           "thinking_dropped",
           "thinking_mismatch_allowed",
@@ -53901,7 +55675,7 @@
           },
           "input_transformations": {
             "items": {
-              "$ref": "#/components/schemas/Output_InputTransformation"
+              "$ref": "#/components/schemas/Output_InputTransformation2"
             },
             "type": [
               "array",
@@ -54177,6 +55951,18 @@
               "null"
             ]
           },
+          "allow_only_chatgpt_workspace_executor": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "allow_only_codex_cloud_agent_orchestrator": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
           "apply_patch_tool_type": {
             "anyOf": [
               {
@@ -54235,9 +56021,21 @@
               "null"
             ]
           },
+          "code_mode_all_tools_schema": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
           "comp_hash": {
             "type": [
               "string",
+              "null"
+            ]
+          },
+          "compress_skill_paths": {
+            "type": [
+              "boolean",
               "null"
             ]
           },
@@ -54291,6 +56089,12 @@
               {
                 "type": "null"
               }
+            ]
+          },
+          "deferred_message_user_tools": {
+            "type": [
+              "boolean",
+              "null"
             ]
           },
           "description": {
@@ -54426,6 +56230,12 @@
               {
                 "type": "null"
               }
+            ]
+          },
+          "multi_agent_tools_in_code_mode": {
+            "type": [
+              "boolean",
+              "null"
             ]
           },
           "multi_agent_version": {
@@ -54691,6 +56501,7 @@
         "additionalProperties": true,
         "properties": {
           "baseModelId": {
+            "description": "Documented as required, but the live API leaves it out of every model.",
             "type": "string"
           },
           "description": {
@@ -54770,8 +56581,7 @@
           }
         },
         "required": [
-          "name",
-          "baseModelId"
+          "name"
         ],
         "type": "object"
       },
@@ -55163,6 +56973,16 @@
             "type": [
               "string",
               "null"
+            ]
+          },
+          "persistent_turn_budget": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_PersistentTurnBudget"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "plugins": {
@@ -55915,6 +57735,16 @@
             ]
           },
           "spawn_agent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_ToolMessage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stop_agent": {
             "anyOf": [
               {
                 "$ref": "#/components/schemas/Output_ToolMessage"
@@ -58406,6 +60236,37 @@
         },
         "type": "object"
       },
+      "Output_PersistentTurnBudget": {
+        "additionalProperties": true,
+        "description": "Time budget for one root Persistent turn (`openai_models.rs`\n`PersistentTurnBudget`); `{{ deadline }}` in the template expands to a UTC\ntimestamp on the client.",
+        "properties": {
+          "budget_seconds": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "deadline_template": {
+            "type": "string"
+          },
+          "instructions": {
+            "type": "string"
+          },
+          "refresh_interval_seconds": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "instructions",
+          "deadline_template",
+          "budget_seconds"
+        ],
+        "type": "object"
+      },
       "Output_PingEvent": {
         "additionalProperties": true,
         "type": "object"
@@ -60537,6 +62398,13 @@
       "Output_RealtimeAudioConfigInputNoiseReduction": {
         "additionalProperties": true,
         "properties": {
+          "strength": {
+            "description": "Input noise suppression strength, 0 to 1.",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
           "type": {
             "anyOf": [
               {
@@ -62697,6 +64565,13 @@
       "Output_RealtimeSessionCreateResponseAudioInputNoiseReduction": {
         "additionalProperties": true,
         "properties": {
+          "strength": {
+            "description": "Input noise suppression strength, 0 to 1.",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
           "type": {
             "anyOf": [
               {
@@ -63576,6 +65451,13 @@
       "Output_RealtimeTranscriptionSessionAudioInputNoiseReduction": {
         "additionalProperties": true,
         "properties": {
+          "strength": {
+            "description": "Input noise suppression strength, 0 to 1.",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
           "type": {
             "anyOf": [
               {
@@ -63862,6 +65744,13 @@
       "Output_RealtimeTranscriptionSessionCreateResponseAudioInputNoiseReduction": {
         "additionalProperties": true,
         "properties": {
+          "strength": {
+            "description": "Input noise suppression strength, 0 to 1.",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
           "type": {
             "anyOf": [
               {
@@ -64133,6 +66022,11 @@
               "xhigh",
               "max"
             ],
+            "type": "string"
+          },
+          {
+            "const": "disabled",
+            "description": "The Codex CLI's `persistent` effort (offered by GPT-6.3 Astra), which\nResponses calls `disabled` (`openai_models/reasoning_effort.rs`). It\ndoes not turn reasoning off.",
             "type": "string"
           },
           {
@@ -66416,6 +68310,7 @@
               "invalid_prompt",
               "data_residency_mismatch",
               "bio_policy",
+              "misalignment_policy_violation",
               "vector_store_timeout",
               "invalid_image",
               "invalid_image_format",
@@ -66673,6 +68568,26 @@
           "output",
           "status",
           "type"
+        ],
+        "type": "object"
+      },
+      "Output_ResponseImageContextCompression": {
+        "enum": [
+          "enabled",
+          "disabled"
+        ],
+        "type": "string"
+      },
+      "Output_ResponseImageOptions": {
+        "additionalProperties": true,
+        "description": "Effective image context optimization policy reported on a response.",
+        "properties": {
+          "context_compression": {
+            "$ref": "#/components/schemas/Output_ResponseImageContextCompression"
+          }
+        },
+        "required": [
+          "context_compression"
         ],
         "type": "object"
       },
@@ -72313,7 +74228,7 @@
           },
           "input_transformations": {
             "items": {
-              "$ref": "#/components/schemas/Output_InputTransformation"
+              "$ref": "#/components/schemas/Output_InputTransformation2"
             },
             "type": [
               "array",
@@ -72429,6 +74344,77 @@
           "summary_text"
         ],
         "type": "string"
+      },
+      "Output_SvgOptions": {
+        "additionalProperties": true,
+        "properties": {
+          "model": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reasoning": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_SvgReasoning"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "Output_SvgReasoning": {
+        "additionalProperties": true,
+        "properties": {
+          "effort": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_ReasoningEffort"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "Output_SvgUsage": {
+        "additionalProperties": true,
+        "description": "Token usage for SVG authoring, separate from image rendering usage.",
+        "properties": {
+          "input_tokens": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "model": {
+            "type": "string"
+          },
+          "output_tokens": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "reasoning_tokens": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "total_tokens": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "input_tokens",
+          "model",
+          "output_tokens",
+          "reasoning_tokens",
+          "total_tokens"
+        ],
+        "type": "object"
       },
       "Output_TeamDto": {
         "properties": {
@@ -73557,6 +75543,14 @@
               }
             ]
           },
+          "description_prefix_budget_bytes": {
+            "format": "uint64",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
           "functions_namespace_functions_description_prefixes": {
             "additionalProperties": {
               "type": "string"
@@ -73620,6 +75614,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/Output_NotesToolMessages"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "send_message_to_user_async": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_ToolMessage"
               },
               {
                 "type": "null"
@@ -73843,6 +75847,23 @@
           "FILE_SEARCH"
         ],
         "type": "string"
+      },
+      "Output_ToolUsage": {
+        "additionalProperties": true,
+        "description": "Usage reported by hosted tools, separate from base model `usage`.",
+        "properties": {
+          "image_gen": {
+            "$ref": "#/components/schemas/Output_ImageGenToolUsage"
+          },
+          "web_search": {
+            "$ref": "#/components/schemas/Output_WebSearchToolUsage"
+          }
+        },
+        "required": [
+          "image_gen",
+          "web_search"
+        ],
+        "type": "object"
       },
       "Output_TopCandidates": {
         "additionalProperties": true,
@@ -75843,7 +77864,8 @@
           "unsupported_content_type",
           "too_many_requests",
           "max_uses_exceeded",
-          "unavailable"
+          "unavailable",
+          "content_too_large"
         ],
         "type": "string"
       },
@@ -76194,6 +78216,19 @@
         ],
         "type": "string"
       },
+      "Output_WebSearchToolUsage": {
+        "additionalProperties": true,
+        "properties": {
+          "num_requests": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "num_requests"
+        ],
+        "type": "object"
+      },
       "Output_WordInfo": {
         "additionalProperties": true,
         "properties": {
@@ -76279,7 +78314,7 @@
   "info": {
     "description": "Forwarding, management, portal and OAuth APIs generated from Rust types. Input and output schemas preserve their respective Serde contracts. Streaming events and WebSocket messages are documented alongside HTTP payloads.",
     "title": "GPROXY HTTP API",
-    "version": "4.3.1"
+    "version": "4.3.5"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -106274,6 +108309,120 @@
                 "schema": {
                   "format": "binary",
                   "type": "string"
+                }
+              }
+            },
+            "streaming": null,
+            "websocket": false
+          }
+        ]
+      }
+    },
+    "/v1beta/decisions": {
+      "post": {
+        "description": "Available at the instance root or under a provider/namespace prefix. Shared paths select the wire dialect from client headers; without dialect evidence, the first listed route wins.",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Input_CreateDecisionRequestBody2"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "2XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Output_CreateDecisionResponseBody2"
+                }
+              }
+            },
+            "description": "Successful protocol response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Output_Envelope"
+                    },
+                    {
+                      "properties": {
+                        "error": {
+                          "$ref": "#/components/schemas/Output_ErrorDetail"
+                        }
+                      },
+                      "required": [
+                        "error"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Output_ErrorEvent"
+                        },
+                        {
+                          "properties": {
+                            "type": {
+                              "const": "error"
+                            }
+                          },
+                          "required": [
+                            "type"
+                          ],
+                          "type": "object"
+                        }
+                      ]
+                    },
+                    {
+                      "properties": {
+                        "error": {
+                          "$ref": "#/components/schemas/Output_GenerateContentError"
+                        }
+                      },
+                      "required": [
+                        "error"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Gateway or upstream error"
+          }
+        },
+        "summary": "POST /v1beta/decisions",
+        "tags": [
+          "Forwarding"
+        ],
+        "x-gproxy-routes": [
+          {
+            "dialect": "gemini",
+            "modelParameter": null,
+            "operation": "create_decision",
+            "requestContent": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Input_CreateDecisionRequestBody2"
+                }
+              }
+            },
+            "responseContent": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Output_CreateDecisionResponseBody2"
                 }
               }
             },

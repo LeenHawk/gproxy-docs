@@ -142,6 +142,13 @@ run for minutes; if you need a deadline, configure it in your supervisor.
 it is still migrating, connections are refused immediately rather than queued
 in a backlog that nothing answers.
 
+For the CLI and Headless installed from MSIX, `gproxy update` and the console's
+update download the MSIX package of the same version and hand it to Windows.
+The new version takes effect once every gproxy process of that package has
+exited. Only stable releases are offered this way, and only after the
+Microsoft Store-signed package has been synced to the release page, usually
+within a few days of the release. An MSIX install cannot be rolled back.
+
 ## Configuration file
 
 The TOML file uses the configuration type's own field names, in `snake_case`.
