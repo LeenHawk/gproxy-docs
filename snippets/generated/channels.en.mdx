@@ -341,7 +341,7 @@ Login flows: Authorization code (PKCE) / Device code. Manual credential kinds: `
 | `credential_strategy` | String | No | How the host picks among this provider's credentials. | — |
 | `allowed_headers` | HTTP headers | No | Additional client headers to forward, unioned with the global allow-list and channel defaults. | — |
 
-<Accordion title="Vendor service routes (79)">
+<Accordion title="Vendor service routes (81)">
 
 | Method | Path | Transport | Access classification | Idempotent |
 | --- | --- | --- | --- | --- |
@@ -407,6 +407,8 @@ Login flows: Authorization code (PKCE) / Device code. Manual credential kinds: `
 | `POST` | `/backend-api/ps/plugins/{plugin_id}/install` | HTTP | Resource: `codex:plugin` / Create | No |
 | `POST` | `/backend-api/ps/plugins/{plugin_id}/uninstall` | HTTP | Resource: `codex:plugin` / Delete | No |
 | `PUT` | `/backend-api/ps/plugins/{plugin_id}/shares` | HTTP | Resource: `codex:plugin` / Read / act on an item | Yes |
+| `GET` | `/backend-api/hazelnuts` | HTTP | Restricted | Yes |
+| `POST` | `/backend-api/hazelnuts/{skill_id}/files/download` | HTTP | Restricted | Yes |
 | `POST` | `/backend-api/ps/apps/batch` | HTTP | Restricted | Yes |
 | `GET` | `/backend-api/ps/mcp` | HTTP | Restricted | Yes |
 | `POST` | `/backend-api/ps/mcp` | HTTP | Restricted | No |
@@ -564,8 +566,8 @@ Login flows: Authorization code (PKCE). Manual credential kinds: `oauth`.
 | `base_url` | String | No | Connect-RPC origin; defaults to https://server.codeium.com. Provider column, not config JSON. | `https://server.codeium.com` |
 | `authorize_url` | String | No | Devin browser PKCE authorization endpoint. | `https://app.devin.ai/auth/cli/continue` |
 | `token_url` | String | No | Devin authorization-code exchange endpoint. | `https://api.devin.ai/auth/cli/token` |
-| `client_name` | String | No | ClientMetadata #12 and #28, and #1 on account calls; defaults to the CLI's internal name, chisel. The chat call's #1 is always devin-cli. | — |
-| `client_version` | String | No | ClientMetadata #2 and #7; defaults to the captured CLI build (3000.15.14). | — |
+| `client_name` | String | No | ClientMetadata #12 and #28, and the quota call's ideName and clientName; defaults to the CLI's internal name, chisel. #1 on the chat and model list calls is always devin-cli. | — |
+| `client_version` | String | No | ClientMetadata #2 and #7; defaults to the captured CLI build (3000.17.20). | — |
 | `locale` | String | No | ClientMetadata #4; defaults to en. | — |
 | `os` | String | No | ClientMetadata #5; defaults to windows, as the capture carried. | — |
 | `models` | JSON | No | Operator-defined model aliases and additional selectors. Discovery uses the live upstream catalogue; unmapped selectors pass through unchanged and are never downgraded to another model. | — |
@@ -594,7 +596,7 @@ Login flows: API key / Device code. Manual credential kinds: `api_key, oauth`.
 | `base_url` | String | No | Factory API origin; https://api.eu.factory.ai for EU accounts. Provider column, not config JSON. | `https://api.factory.ai` |
 | `workos_base_url` | String | No | Where the device login and the refresh talk. | `https://api.workos.com/user_management` |
 | `client_id` | String | No | WorkOS client id of the device login. | `client_01HNM792M5G5G1A2THWPXKFMXB` |
-| `client_version` | String | No | Droid CLI version reported in User-Agent and x-client-version. | `1.18.0` |
+| `client_version` | String | No | Droid CLI version reported in User-Agent and x-client-version. | `1.38.0` |
 | `api_providers` | JSON | No | Model id to x-api-provider value (anthropic, openai, google, xai, fireworks, baseten, mistral, ...), over the built-in table. | — |
 | `headers` | HTTP headers | No | Static headers added to every inference request. | — |
 | `forward_thinking` | Boolean | No | Forward thinking blocks from request history. Defaults to true; disabling removes reasoning content and signatures without disabling model thinking. | — |

@@ -2173,6 +2173,24 @@
             "class": "restricted"
           },
           "idempotent": true,
+          "method": "GET",
+          "path": "/backend-api/hazelnuts",
+          "transport": "http"
+        },
+        {
+          "class": {
+            "class": "restricted"
+          },
+          "idempotent": true,
+          "method": "POST",
+          "path": "/backend-api/hazelnuts/{skill_id}/files/download",
+          "transport": "http"
+        },
+        {
+          "class": {
+            "class": "restricted"
+          },
+          "idempotent": true,
           "method": "POST",
           "path": "/backend-api/ps/apps/batch",
           "transport": "http"
@@ -2751,14 +2769,14 @@
             "required": false
           },
           {
-            "description": "ClientMetadata #12 and #28, and #1 on account calls; defaults to the CLI's internal name, chisel. The chat call's #1 is always devin-cli.",
+            "description": "ClientMetadata #12 and #28, and the quota call's ideName and clientName; defaults to the CLI's internal name, chisel. #1 on the chat and model list calls is always devin-cli.",
             "kind": "string",
             "name": "client_name",
             "placeholder": null,
             "required": false
           },
           {
-            "description": "ClientMetadata #2 and #7; defaults to the captured CLI build (3000.15.14).",
+            "description": "ClientMetadata #2 and #7; defaults to the captured CLI build (3000.17.20).",
             "kind": "string",
             "name": "client_version",
             "placeholder": null,
@@ -2876,7 +2894,7 @@
             "description": "Droid CLI version reported in User-Agent and x-client-version.",
             "kind": "string",
             "name": "client_version",
-            "placeholder": "1.18.0",
+            "placeholder": "1.38.0",
             "required": false
           },
           {

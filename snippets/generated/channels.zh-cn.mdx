@@ -341,7 +341,7 @@ GPROXY 4.3.5. [下载 JSON](/generated/channels.json).
 | `credential_strategy` | 字符串 | 否 | How the host picks among this provider's credentials. | — |
 | `allowed_headers` | HTTP 请求头 | 否 | Additional client headers to forward, unioned with the global allow-list and channel defaults. | — |
 
-<Accordion title="厂商服务路由 (79)">
+<Accordion title="厂商服务路由 (81)">
 
 | 方法 | 路径 | 传输方式 | 访问分类 | 幂等 |
 | --- | --- | --- | --- | --- |
@@ -407,6 +407,8 @@ GPROXY 4.3.5. [下载 JSON](/generated/channels.json).
 | `POST` | `/backend-api/ps/plugins/{plugin_id}/install` | HTTP | 资源: `codex:plugin` / 创建 | 否 |
 | `POST` | `/backend-api/ps/plugins/{plugin_id}/uninstall` | HTTP | 资源: `codex:plugin` / 删除 | 否 |
 | `PUT` | `/backend-api/ps/plugins/{plugin_id}/shares` | HTTP | 资源: `codex:plugin` / 读取／操作单项 | 是 |
+| `GET` | `/backend-api/hazelnuts` | HTTP | 受限 | 是 |
+| `POST` | `/backend-api/hazelnuts/{skill_id}/files/download` | HTTP | 受限 | 是 |
 | `POST` | `/backend-api/ps/apps/batch` | HTTP | 受限 | 是 |
 | `GET` | `/backend-api/ps/mcp` | HTTP | 受限 | 是 |
 | `POST` | `/backend-api/ps/mcp` | HTTP | 受限 | 否 |
@@ -564,8 +566,8 @@ GPROXY 4.3.5. [下载 JSON](/generated/channels.json).
 | `base_url` | 字符串 | 否 | Connect-RPC origin; defaults to https://server.codeium.com. Provider column, not config JSON. | `https://server.codeium.com` |
 | `authorize_url` | 字符串 | 否 | Devin browser PKCE authorization endpoint. | `https://app.devin.ai/auth/cli/continue` |
 | `token_url` | 字符串 | 否 | Devin authorization-code exchange endpoint. | `https://api.devin.ai/auth/cli/token` |
-| `client_name` | 字符串 | 否 | ClientMetadata #12 and #28, and #1 on account calls; defaults to the CLI's internal name, chisel. The chat call's #1 is always devin-cli. | — |
-| `client_version` | 字符串 | 否 | ClientMetadata #2 and #7; defaults to the captured CLI build (3000.15.14). | — |
+| `client_name` | 字符串 | 否 | ClientMetadata #12 and #28, and the quota call's ideName and clientName; defaults to the CLI's internal name, chisel. #1 on the chat and model list calls is always devin-cli. | — |
+| `client_version` | 字符串 | 否 | ClientMetadata #2 and #7; defaults to the captured CLI build (3000.17.20). | — |
 | `locale` | 字符串 | 否 | ClientMetadata #4; defaults to en. | — |
 | `os` | 字符串 | 否 | ClientMetadata #5; defaults to windows, as the capture carried. | — |
 | `models` | JSON | 否 | Operator-defined model aliases and additional selectors. Discovery uses the live upstream catalogue; unmapped selectors pass through unchanged and are never downgraded to another model. | — |
@@ -594,7 +596,7 @@ GPROXY 4.3.5. [下载 JSON](/generated/channels.json).
 | `base_url` | 字符串 | 否 | Factory API origin; https://api.eu.factory.ai for EU accounts. Provider column, not config JSON. | `https://api.factory.ai` |
 | `workos_base_url` | 字符串 | 否 | Where the device login and the refresh talk. | `https://api.workos.com/user_management` |
 | `client_id` | 字符串 | 否 | WorkOS client id of the device login. | `client_01HNM792M5G5G1A2THWPXKFMXB` |
-| `client_version` | 字符串 | 否 | Droid CLI version reported in User-Agent and x-client-version. | `1.18.0` |
+| `client_version` | 字符串 | 否 | Droid CLI version reported in User-Agent and x-client-version. | `1.38.0` |
 | `api_providers` | JSON | 否 | Model id to x-api-provider value (anthropic, openai, google, xai, fireworks, baseten, mistral, ...), over the built-in table. | — |
 | `headers` | HTTP 请求头 | 否 | Static headers added to every inference request. | — |
 | `forward_thinking` | 布尔值 | 否 | Forward thinking blocks from request history. Defaults to true; disabling removes reasoning content and signatures without disabling model thinking. | — |

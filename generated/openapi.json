@@ -1360,6 +1360,12 @@
       "Input_AudioTranscription": {
         "additionalProperties": true,
         "properties": {
+          "languageCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "speakerLabel": {
             "type": [
               "string",
@@ -1500,6 +1506,13 @@
               {
                 "type": "null"
               }
+            ]
+          },
+          "sourceText": {
+            "description": "Existing text that `SMART` mode edits by voice.",
+            "type": [
+              "string",
+              "null"
             ]
           },
           "wordTimestamp": {
@@ -3671,6 +3684,15 @@
               }
             ]
           },
+          "labels": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": [
+              "object",
+              "null"
+            ]
+          },
           "model": {
             "type": "string"
           },
@@ -3766,6 +3788,12 @@
       "Input_BidiGenerateContentTranscription": {
         "additionalProperties": true,
         "properties": {
+          "endOffset": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "finished": {
             "type": [
               "boolean",
@@ -3779,6 +3807,12 @@
             ]
           },
           "speakerLabel": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "startOffset": {
             "type": [
               "string",
               "null"
@@ -5770,6 +5804,84 @@
         },
         "type": "object"
       },
+      "Input_ClockCall": {
+        "additionalProperties": true,
+        "description": "The model checked the hosted clock; no client tool result is expected.",
+        "properties": {
+          "agent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_Agent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "call_id": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/Input_ClockCallType"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "call_id"
+        ],
+        "type": "object"
+      },
+      "Input_ClockCallOutput": {
+        "additionalProperties": true,
+        "properties": {
+          "agent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_Agent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "call_id": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "output": {
+            "description": "RFC 3339 timestamp in UTC.",
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/Input_ClockCallOutputType"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "call_id",
+          "output"
+        ],
+        "type": "object"
+      },
+      "Input_ClockCallOutputType": {
+        "enum": [
+          "clock_call_output"
+        ],
+        "type": "string"
+      },
+      "Input_ClockCallType": {
+        "enum": [
+          "clock_call"
+        ],
+        "type": "string"
+      },
       "Input_CodeExecution": {
         "additionalProperties": true,
         "type": "object"
@@ -6468,6 +6580,16 @@
               }
             ]
           },
+          "reasoning": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_ReasoningConfig"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "safety_identifier": {
             "type": [
               "string",
@@ -6482,6 +6604,15 @@
               {
                 "type": "null"
               }
+            ]
+          },
+          "tools": {
+            "items": {
+              "$ref": "#/components/schemas/Input_Tool"
+            },
+            "type": [
+              "array",
+              "null"
             ]
           }
         },
@@ -6556,6 +6687,14 @@
           "signature": {
             "type": [
               "string",
+              "null"
+            ]
+          },
+          "tool_changes": {
+            "description": "Sent back as the response returned it; `null` and `[]` mean absent.",
+            "items": true,
+            "type": [
+              "array",
               "null"
             ]
           },
@@ -7714,6 +7853,17 @@
                 "type": "null"
               }
             ]
+          },
+          "experimental": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_ReasoningExperimental"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Renews persistent reasoning for 24 hours during the current turn."
           }
         },
         "type": "object"
@@ -7727,6 +7877,19 @@
         },
         "required": [
           "effort"
+        ],
+        "type": "object"
+      },
+      "Input_ConfigurationText": {
+        "additionalProperties": true,
+        "description": "`configuration_update.text`: the output format for later responses.",
+        "properties": {
+          "format": {
+            "$ref": "#/components/schemas/Input_TextFormat"
+          }
+        },
+        "required": [
+          "format"
         ],
         "type": "object"
       },
@@ -7758,6 +7921,27 @@
                 "type": "null"
               }
             ]
+          },
+          "text": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_ConfigurationText"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tools": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_ToolUpdate"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Changes which tools are available from this point in the conversation."
           },
           "type": {
             "$ref": "#/components/schemas/Input_ConfigurationUpdateType"
@@ -8517,6 +8701,93 @@
         ],
         "type": "object"
       },
+      "Input_ContentPartBufferAppend": {
+        "additionalProperties": true,
+        "description": "`content_part_buffer.append`: one base64 chunk, without a data URL prefix.",
+        "properties": {
+          "buffer_id": {
+            "type": "string"
+          },
+          "data": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "buffer_id",
+          "data"
+        ],
+        "type": "object"
+      },
+      "Input_ContentPartBufferAudio": {
+        "additionalProperties": true,
+        "description": "Declares the format of the audio that will be appended to a buffer.",
+        "properties": {
+          "format": {
+            "$ref": "#/components/schemas/Input_InputAudioFormat"
+          },
+          "type": {
+            "$ref": "#/components/schemas/Input_ResponseInputAudioType"
+          }
+        },
+        "required": [
+          "type",
+          "format"
+        ],
+        "type": "object"
+      },
+      "Input_ContentPartBufferCreate": {
+        "additionalProperties": true,
+        "description": "`content_part_buffer.create`: create a temporary audio buffer.",
+        "properties": {
+          "buffer_id": {
+            "type": "string"
+          },
+          "content": {
+            "$ref": "#/components/schemas/Input_ContentPartBufferAudio"
+          }
+        },
+        "required": [
+          "buffer_id",
+          "content"
+        ],
+        "type": "object"
+      },
+      "Input_ContentPartBufferDelete": {
+        "additionalProperties": true,
+        "description": "`content_part_buffer.delete`: discard a live, unused buffer.",
+        "properties": {
+          "buffer_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "buffer_id"
+        ],
+        "type": "object"
+      },
+      "Input_ContentPartBufferReference": {
+        "additionalProperties": true,
+        "description": "A reference to one temporary content buffer on this WebSocket\nconnection and lane; only valid inside user-message content in\n`response.create`.",
+        "properties": {
+          "buffer_id": {
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/Input_ContentPartBufferReferenceType"
+          }
+        },
+        "required": [
+          "type",
+          "buffer_id"
+        ],
+        "type": "object"
+      },
+      "Input_ContentPartBufferReferenceType": {
+        "enum": [
+          "content_part_buffer_reference"
+        ],
+        "type": "string"
+      },
       "Input_ContentSource": {
         "additionalProperties": true,
         "properties": {
@@ -9216,7 +9487,7 @@
           "background": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Input_ImageBackground2"
+                "$ref": "#/components/schemas/Input_ImageBackground3"
               },
               {
                 "type": "null"
@@ -9395,6 +9666,9 @@
               "boolean",
               "null"
             ]
+          },
+          "cache_control": {
+            "description": "`{\"mode\":\"off\"}` or `\"off\"`: no cache writes for this turn."
           },
           "continuation_token": {
             "type": [
@@ -10036,6 +10310,43 @@
           "secret"
         ],
         "type": "object"
+      },
+      "Input_CurrentTimeReminder": {
+        "additionalProperties": true,
+        "properties": {
+          "agent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_Agent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "current_time": {
+            "description": "RFC 3339 timestamp in UTC.",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/Input_CurrentTimeReminderType"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "current_time"
+        ],
+        "type": "object"
+      },
+      "Input_CurrentTimeReminderType": {
+        "enum": [
+          "current_time_reminder"
+        ],
+        "type": "string"
       },
       "Input_CustomCall": {
         "additionalProperties": true,
@@ -11911,7 +12222,7 @@
           "background": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Input_ImageBackground2"
+                "$ref": "#/components/schemas/Input_ImageBackground3"
               },
               {
                 "type": "null"
@@ -11926,6 +12237,13 @@
               {
                 "type": "null"
               }
+            ]
+          },
+          "encrypted_edit_state": {
+            "description": "Edit state returned with the latest image, sent back unchanged.",
+            "type": [
+              "string",
+              "null"
             ]
           },
           "frame_count": {
@@ -11946,10 +12264,14 @@
             ]
           },
           "images": {
+            "description": "Required unless a stored edit is continued with `previous_request_id`.",
             "items": {
               "$ref": "#/components/schemas/Input_ImageReference"
             },
-            "type": "array"
+            "type": [
+              "array",
+              "null"
+            ]
           },
           "input_fidelity": {
             "anyOf": [
@@ -12028,6 +12350,13 @@
               "null"
             ]
           },
+          "previous_request_id": {
+            "description": "The `x-request-id` of a stored edit to continue; `images` may be omitted.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "prompt": {
             "type": "string"
           },
@@ -12057,6 +12386,13 @@
               }
             ]
           },
+          "store": {
+            "description": "Whether to save this edit for use with `previous_request_id`.",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
           "stream": {
             "type": [
               "boolean",
@@ -12081,7 +12417,6 @@
           }
         },
         "required": [
-          "images",
           "prompt"
         ],
         "type": "object"
@@ -12091,7 +12426,7 @@
           "background": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Input_ImageBackground2"
+                "$ref": "#/components/schemas/Input_ImageBackground3"
               },
               {
                 "type": "null"
@@ -12358,6 +12693,16 @@
         "additionalProperties": true,
         "description": "Full `GenerateContentRequest` object accepted inside CountTokens. Its\n`model` is part of this embedded Batch API object; standalone REST\ngeneration keeps model in its path.",
         "properties": {
+          "cacheControl": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_RequestCacheControl"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "cachedContent": {
             "type": [
               "string",
@@ -13965,6 +14310,9 @@
           },
           {
             "$ref": "#/components/schemas/Input_FunctionOutputFile"
+          },
+          {
+            "$ref": "#/components/schemas/Input_ResponseInputAudio"
           }
         ]
       },
@@ -14222,7 +14570,7 @@
           "videoMetadata": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Input_VideoMetadata"
+                "$ref": "#/components/schemas/Input_VideoMetadata2"
               },
               {
                 "type": "null"
@@ -14876,6 +15224,16 @@
       "Input_GenerateContentRequestBody3": {
         "additionalProperties": true,
         "properties": {
+          "cacheControl": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_RequestCacheControl"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "cachedContent": {
             "type": [
               "string",
@@ -15715,6 +16073,15 @@
       },
       "Input_ImageBackground2": {
         "enum": [
+          "BACKGROUND_UNSPECIFIED",
+          "AUTO",
+          "TRANSPARENT",
+          "OPAQUE"
+        ],
+        "type": "string"
+      },
+      "Input_ImageBackground3": {
+        "enum": [
           "transparent",
           "opaque",
           "auto"
@@ -15789,10 +16156,30 @@
               "null"
             ]
           },
+          "background": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_ImageBackground2"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "imageSize": {
             "type": [
               "string",
               "null"
+            ]
+          },
+          "task": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_ImageTask"
+              },
+              {
+                "type": "null"
+              }
             ]
           }
         },
@@ -16142,10 +16529,28 @@
         ],
         "type": "string"
       },
+      "Input_ImageMetadata": {
+        "additionalProperties": true,
+        "description": "How the model uses an input image in a masked edit.",
+        "properties": {
+          "referenceType": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_ImageReferenceType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object"
+      },
       "Input_ImageMimeType": {
         "enum": [
           "MIME_TYPE_UNSPECIFIED",
-          "IMAGE_JPEG"
+          "IMAGE_JPEG",
+          "IMAGE_PNG"
         ],
         "type": "string"
       },
@@ -16293,6 +16698,26 @@
         },
         "type": "object"
       },
+      "Input_ImageReferenceType": {
+        "oneOf": [
+          {
+            "enum": [
+              "REFERENCE_TYPE_UNSPECIFIED"
+            ],
+            "type": "string"
+          },
+          {
+            "const": "BASE_IMAGE",
+            "description": "The image the mask applies to.",
+            "type": "string"
+          },
+          {
+            "const": "MASK",
+            "description": "White pixels mark the area to edit.",
+            "type": "string"
+          }
+        ]
+      },
       "Input_ImageResponseFormat": {
         "additionalProperties": true,
         "properties": {
@@ -16409,6 +16834,22 @@
           "natural"
         ],
         "type": "string"
+      },
+      "Input_ImageTask": {
+        "oneOf": [
+          {
+            "enum": [
+              "TASK_UNSPECIFIED",
+              "SVG_LAYERING"
+            ],
+            "type": "string"
+          },
+          {
+            "const": "UPSCALE",
+            "description": "Upscales the input images to `image_size` without changing their content.",
+            "type": "string"
+          }
+        ]
       },
       "Input_ImageTransformations": {
         "additionalProperties": true,
@@ -16661,6 +17102,26 @@
         ],
         "type": "string"
       },
+      "Input_InputAudioFormat": {
+        "additionalProperties": true,
+        "description": "`type` is a media type: `audio/wav`, `audio/mpeg`, `audio/mp4`,\n`audio/webm`, `audio/ogg`, or `audio/pcm` with `sample_rate`.",
+        "properties": {
+          "sample_rate": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "type": "object"
+      },
       "Input_InputAudioPart": {
         "additionalProperties": true,
         "properties": {
@@ -16703,6 +17164,16 @@
           },
           {
             "$ref": "#/components/schemas/Input_ResponseInputFile"
+          },
+          {
+            "$ref": "#/components/schemas/Input_ResponseInputAudio"
+          },
+          {
+            "$ref": "#/components/schemas/Input_ResponseInputVideoReference"
+          },
+          {
+            "$ref": "#/components/schemas/Input_ContentPartBufferReference",
+            "description": "WebSocket `response.create` only."
           }
         ]
       },
@@ -16847,6 +17318,30 @@
           },
           {
             "$ref": "#/components/schemas/Input_ProgramOutput"
+          },
+          {
+            "$ref": "#/components/schemas/Input_ReasoningDeadline"
+          },
+          {
+            "$ref": "#/components/schemas/Input_CurrentTimeReminder"
+          },
+          {
+            "$ref": "#/components/schemas/Input_ClockCall"
+          },
+          {
+            "$ref": "#/components/schemas/Input_ClockCallOutput"
+          },
+          {
+            "$ref": "#/components/schemas/Input_VideoMetadataCall"
+          },
+          {
+            "$ref": "#/components/schemas/Input_VideoMetadataCallOutput"
+          },
+          {
+            "$ref": "#/components/schemas/Input_VideoReadCall"
+          },
+          {
+            "$ref": "#/components/schemas/Input_VideoReadCallOutput"
           }
         ]
       },
@@ -17536,6 +18031,12 @@
             },
             "type": "array"
           },
+          "stream_function_call_arguments": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
           "structured_speech_config": true,
           "thinking_level": {
             "type": [
@@ -17584,6 +18085,11 @@
       "Input_InteractionMedia": {
         "additionalProperties": true,
         "properties": {
+          "annotations": {
+            "description": "Image annotations: an `image_metadata` masked-edit role or a `url_citation`.",
+            "items": true,
+            "type": "array"
+          },
           "channels": {
             "format": "uint64",
             "minimum": 0,
@@ -17651,7 +18157,8 @@
       "Input_InteractionProcessingMode": {
         "enum": [
           "static",
-          "agentic"
+          "agentic",
+          "auto"
         ],
         "type": "string"
       },
@@ -17925,6 +18432,46 @@
               "type"
             ],
             "type": "object"
+          },
+          {
+            "$ref": "#/components/schemas/Input_InteractionStepBody",
+            "description": "Mid-conversation developer instructions and tool changes.",
+            "properties": {
+              "type": {
+                "const": "system_input",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "type": "object"
+          },
+          {
+            "$ref": "#/components/schemas/Input_InteractionStepBody",
+            "properties": {
+              "type": {
+                "const": "tool_search_call",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "type": "object"
+          },
+          {
+            "$ref": "#/components/schemas/Input_InteractionStepBody",
+            "properties": {
+              "type": {
+                "const": "tool_search_result",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "type": "object"
           }
         ]
       },
@@ -17932,6 +18479,13 @@
         "additionalProperties": true,
         "description": "Fields shared by native step variants; vendor-specific fields remain in rest.",
         "properties": {
+          "added_tools": {
+            "description": "Tools a `system_input` step adds from this point of the conversation.",
+            "items": {
+              "$ref": "#/components/schemas/Input_InteractionTool"
+            },
+            "type": "array"
+          },
           "arguments": true,
           "call_id": {
             "type": [
@@ -17962,6 +18516,13 @@
               "string",
               "null"
             ]
+          },
+          "removed_tools": {
+            "description": "Tools a `system_input` step removes from this point of the conversation.",
+            "items": {
+              "$ref": "#/components/schemas/Input_InteractionTool"
+            },
+            "type": "array"
           },
           "result": true,
           "server_name": {
@@ -18011,7 +18572,22 @@
         "additionalProperties": true,
         "description": "Native tool declaration, including hosted tools and MCP configuration.",
         "properties": {
+          "credential": true,
+          "defer_loading": {
+            "description": "The schema is loaded on demand through tool search.",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
           "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "execution": {
+            "description": "`server` or `client`, on a `tool_search` tool.",
             "type": [
               "string",
               "null"
@@ -18025,6 +18601,12 @@
           },
           "parameters": true,
           "server_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "short_description": {
             "type": [
               "string",
               "null"
@@ -19360,7 +19942,7 @@
           "videoMetadata": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Input_VideoMetadata"
+                "$ref": "#/components/schemas/Input_VideoMetadata2"
               },
               {
                 "type": "null"
@@ -20422,11 +21004,22 @@
           },
           {
             "items": {
-              "$ref": "#/components/schemas/Input_TextBlock"
+              "$ref": "#/components/schemas/Input_McpResultContentBlock"
             },
             "type": "array"
           }
         ]
+      },
+      "Input_McpResultContentBlock": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/Input_TextBlock"
+          },
+          {
+            "$ref": "#/components/schemas/Input_ImageBlock"
+          }
+        ],
+        "description": "An earlier response's MCP result, sent back; images need the\n`mcp-client-2026-11-21` beta."
       },
       "Input_McpScopePatch": {
         "description": "The subject of a rule does not change; delete the rule and write another.",
@@ -21129,12 +21722,21 @@
         "type": "string"
       },
       "Input_MediaProcessing": {
-        "enum": [
-          "MEDIA_PROCESSING_UNSPECIFIED",
-          "STATIC",
-          "AGENTIC"
-        ],
-        "type": "string"
+        "oneOf": [
+          {
+            "enum": [
+              "MEDIA_PROCESSING_UNSPECIFIED",
+              "STATIC",
+              "AGENTIC"
+            ],
+            "type": "string"
+          },
+          {
+            "const": "AUTO",
+            "description": "The server picks static or agentic processing by video duration.",
+            "type": "string"
+          }
+        ]
       },
       "Input_MediaResolution": {
         "additionalProperties": true,
@@ -21561,6 +22163,15 @@
           "metadata"
         ],
         "type": "object"
+      },
+      "Input_ModelLifecycle": {
+        "description": "The lifecycle is authoritative; a past scheduled retirement date alone does\nnot mean that a model has retired.",
+        "enum": [
+          "active",
+          "deprecated",
+          "retired"
+        ],
+        "type": "string"
       },
       "Input_ModelPatch": {
         "properties": {
@@ -23064,6 +23675,16 @@
               }
             ]
           },
+          "imageMetadata": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_ImageMetadata"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "inlineData": {
             "anyOf": [
               {
@@ -23162,7 +23783,7 @@
           "videoMetadata": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Input_VideoMetadata"
+                "$ref": "#/components/schemas/Input_VideoMetadata2"
               },
               {
                 "type": "null"
@@ -24189,6 +24810,12 @@
         "additionalProperties": true,
         "properties": {
           "proactiveAudio": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "proactiveVideo": {
             "type": [
               "boolean",
               "null"
@@ -28159,6 +28786,17 @@
               }
             ]
           },
+          "experimental": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_ReasoningExperimental"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Experimental reasoning capabilities (persistent reasoning, 2026-12-11)."
+          },
           "generate_summary": {
             "anyOf": [
               {
@@ -28217,6 +28855,64 @@
           "auto",
           "current_turn",
           "all_turns"
+        ],
+        "type": "string"
+      },
+      "Input_ReasoningDeadline": {
+        "additionalProperties": true,
+        "description": "The UTC deadline for the current turn of persistent reasoning.",
+        "properties": {
+          "agent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_Agent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "deadline": {
+            "description": "RFC 3339 timestamp in UTC.",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/Input_ReasoningDeadlineReason"
+          },
+          "type": {
+            "$ref": "#/components/schemas/Input_ReasoningDeadlineType"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "deadline",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "Input_ReasoningDeadlineReason": {
+        "anyOf": [
+          {
+            "enum": [
+              "activated",
+              "turn_start",
+              "updated"
+            ],
+            "type": "string"
+          },
+          {
+            "type": "string"
+          }
+        ],
+        "description": "Why the deadline item was emitted; a future reason is kept verbatim."
+      },
+      "Input_ReasoningDeadlineType": {
+        "enum": [
+          "reasoning_deadline"
         ],
         "type": "string"
       },
@@ -28322,6 +29018,23 @@
           "max"
         ],
         "type": "string"
+      },
+      "Input_ReasoningExperimental": {
+        "additionalProperties": true,
+        "description": "`reasoning.experimental`: experimental reasoning capabilities.",
+        "properties": {
+          "persistent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_ReasoningPersistent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object"
       },
       "Input_ReasoningItem": {
         "additionalProperties": true,
@@ -28470,6 +29183,33 @@
         ],
         "type": "string"
       },
+      "Input_ReasoningPersistent": {
+        "additionalProperties": true,
+        "description": "Persistent reasoning: the model works toward a goal until the deadline.\nRequires the `clock` tool and no `reasoning.effort`.",
+        "properties": {
+          "deadline": {
+            "$ref": "#/components/schemas/Input_ReasoningPersistentDeadline"
+          }
+        },
+        "required": [
+          "deadline"
+        ],
+        "type": "object"
+      },
+      "Input_ReasoningPersistentDeadline": {
+        "anyOf": [
+          {
+            "enum": [
+              "24h"
+            ],
+            "type": "string"
+          },
+          {
+            "type": "string"
+          }
+        ],
+        "description": "`\"24h\"` is the only documented value; any other string is kept verbatim."
+      },
       "Input_ReasoningStatus": {
         "enum": [
           "in_progress",
@@ -28613,6 +29353,34 @@
         },
         "type": "object"
       },
+      "Input_RequestCacheControl": {
+        "additionalProperties": true,
+        "description": "Request-level prefix caching control. Omitting it applies the project default.",
+        "properties": {
+          "mode": {
+            "$ref": "#/components/schemas/Input_RequestCacheControlMode"
+          }
+        },
+        "required": [
+          "mode"
+        ],
+        "type": "object"
+      },
+      "Input_RequestCacheControlMode": {
+        "oneOf": [
+          {
+            "enum": [
+              "MODE_UNSPECIFIED"
+            ],
+            "type": "string"
+          },
+          {
+            "const": "OFF",
+            "description": "No cache writes for this request; cached reads still apply.",
+            "type": "string"
+          }
+        ]
+      },
       "Input_RequestMessage": {
         "description": "WS-only controls from the current official WebSocket mode guide.\nThey never enter the HTTP generation request body.",
         "oneOf": [
@@ -28660,6 +29428,45 @@
             "properties": {
               "type": {
                 "const": "response.interrupt",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "type": "object"
+          },
+          {
+            "$ref": "#/components/schemas/Input_ContentPartBufferCreate",
+            "properties": {
+              "type": {
+                "const": "content_part_buffer.create",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "type": "object"
+          },
+          {
+            "$ref": "#/components/schemas/Input_ContentPartBufferAppend",
+            "properties": {
+              "type": {
+                "const": "content_part_buffer.append",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "type": "object"
+          },
+          {
+            "$ref": "#/components/schemas/Input_ContentPartBufferDelete",
+            "properties": {
+              "type": {
+                "const": "content_part_buffer.delete",
                 "type": "string"
               }
             },
@@ -28902,6 +29709,57 @@
         "enum": [
           "full",
           "excluded"
+        ],
+        "type": "string"
+      },
+      "Input_ResponseInputAudio": {
+        "additionalProperties": true,
+        "description": "Audio in a user message or tool result: exactly one of a base64 data\nURL (`audio_url`) or an uploaded file (`file_id`).",
+        "properties": {
+          "audio_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "file_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "format": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_InputAudioFormat"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "prompt_cache_breakpoint": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_PromptCacheBreakpoint"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "type": {
+            "$ref": "#/components/schemas/Input_ResponseInputAudioType"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "type": "object"
+      },
+      "Input_ResponseInputAudioType": {
+        "enum": [
+          "input_audio"
         ],
         "type": "string"
       },
@@ -29272,6 +30130,51 @@
       "Input_ResponseInputTextType2": {
         "enum": [
           "input_text"
+        ],
+        "type": "string"
+      },
+      "Input_ResponseInputVideoReference": {
+        "additionalProperties": true,
+        "description": "A video in a user message: `video_id` for a client read, `file_id` for\na server read through the Files API.",
+        "properties": {
+          "execution": {
+            "$ref": "#/components/schemas/Input_ToolExecution"
+          },
+          "file_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "prompt_cache_breakpoint": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_PromptCacheBreakpoint"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "type": {
+            "$ref": "#/components/schemas/Input_ResponseInputVideoReferenceType"
+          },
+          "video_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "execution"
+        ],
+        "type": "object"
+      },
+      "Input_ResponseInputVideoReferenceType": {
+        "enum": [
+          "input_video_reference"
         ],
         "type": "string"
       },
@@ -31668,6 +32571,16 @@
               }
             ]
           },
+          "textNormalization": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_TextNormalization"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "voiceConfig": {
             "anyOf": [
               {
@@ -33144,6 +34057,15 @@
         ],
         "type": "string"
       },
+      "Input_TextNormalization": {
+        "enum": [
+          "TEXT_NORMALIZATION_UNSPECIFIED",
+          "AUTO",
+          "ENABLED",
+          "DISABLED"
+        ],
+        "type": "string"
+      },
       "Input_TextPart": {
         "additionalProperties": true,
         "properties": {
@@ -33846,6 +34768,33 @@
               "type"
             ],
             "type": "object"
+          },
+          {
+            "$ref": "#/components/schemas/Input_ToolMarker",
+            "description": "Hosted clock, required by persistent reasoning.",
+            "properties": {
+              "type": {
+                "const": "clock",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "type": "object"
+          },
+          {
+            "$ref": "#/components/schemas/Input_VideoReadTool",
+            "properties": {
+              "type": {
+                "const": "video_read",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "type": "object"
           }
         ]
       },
@@ -34048,7 +34997,7 @@
       "Input_ToolAdditionReference": {
         "anyOf": [
           {
-            "$ref": "#/components/schemas/Input_ToolReference"
+            "$ref": "#/components/schemas/Input_ToolReference2"
           },
           {
             "$ref": "#/components/schemas/Input_McpToolReference"
@@ -34101,7 +35050,7 @@
       "Input_ToolChangeReference": {
         "anyOf": [
           {
-            "$ref": "#/components/schemas/Input_ToolReference"
+            "$ref": "#/components/schemas/Input_ToolReference2"
           },
           {
             "$ref": "#/components/schemas/Input_McpToolReference"
@@ -34563,6 +35512,18 @@
         ],
         "type": "object"
       },
+      "Input_ToolDefinitionEntry": {
+        "additionalProperties": true,
+        "properties": {
+          "definition": {
+            "$ref": "#/components/schemas/Input_Tool"
+          }
+        },
+        "required": [
+          "definition"
+        ],
+        "type": "object"
+      },
       "Input_ToolDefinitionType": {
         "enum": [
           "tool_definition"
@@ -34601,6 +35562,37 @@
         "type": "object"
       },
       "Input_ToolReference": {
+        "additionalProperties": true,
+        "description": "Selects a declared tool: `function`/`custom` by `name` (and\n`namespace`), `namespace` by `name`, `mcp` by `server_label` (and\nmethod `name`), or a hosted tool by its `type` alone.",
+        "properties": {
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "namespace": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "server_label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "type": "object"
+      },
+      "Input_ToolReference2": {
         "additionalProperties": true,
         "properties": {
           "name": {
@@ -34647,6 +35639,18 @@
           "tool_reference"
         ],
         "type": "string"
+      },
+      "Input_ToolReferenceEntry": {
+        "additionalProperties": true,
+        "properties": {
+          "reference": {
+            "$ref": "#/components/schemas/Input_ToolReference"
+          }
+        },
+        "required": [
+          "reference"
+        ],
+        "type": "object"
       },
       "Input_ToolReferenceType": {
         "enum": [
@@ -34740,6 +35744,17 @@
               "null"
             ]
           },
+          "status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_ToolResultStatus"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Cannot be sent together with `is_error`."
+          },
           "tool_use_id": {
             "type": "string"
           },
@@ -34828,6 +35843,15 @@
             "$ref": "#/components/schemas/Input_ParseFailed"
           }
         ]
+      },
+      "Input_ToolResultStatus": {
+        "description": "The state of the tool call after a result. `Running` keeps the call open\nfor later results; `Failed` means the same as `is_error: true`.",
+        "enum": [
+          "running",
+          "completed",
+          "failed"
+        ],
+        "type": "string"
       },
       "Input_ToolRole": {
         "enum": [
@@ -35222,15 +36246,24 @@
         "type": "string"
       },
       "Input_ToolType2": {
-        "enum": [
-          "TOOL_TYPE_UNSPECIFIED",
-          "GOOGLE_SEARCH_WEB",
-          "GOOGLE_SEARCH_IMAGE",
-          "URL_CONTEXT",
-          "GOOGLE_MAPS",
-          "FILE_SEARCH"
-        ],
-        "type": "string"
+        "oneOf": [
+          {
+            "enum": [
+              "TOOL_TYPE_UNSPECIFIED",
+              "GOOGLE_SEARCH_WEB",
+              "GOOGLE_SEARCH_IMAGE",
+              "URL_CONTEXT",
+              "GOOGLE_MAPS",
+              "FILE_SEARCH"
+            ],
+            "type": "string"
+          },
+          {
+            "const": "MEDIA_PROCESSING",
+            "description": "Hidden media understanding tools, such as agentic video processing.",
+            "type": "string"
+          }
+        ]
       },
       "Input_ToolUnion": {
         "anyOf": [
@@ -35317,6 +36350,53 @@
           },
           {
             "$ref": "#/components/schemas/Input_ToolSearchRegexTool20251119"
+          },
+          {
+            "$ref": "#/components/schemas/Input_WaitTool20261101"
+          }
+        ]
+      },
+      "Input_ToolUpdate": {
+        "additionalProperties": true,
+        "description": "`configuration_update.tools`: `add` and/or `remove`, or `replace` alone.",
+        "properties": {
+          "add": {
+            "items": {
+              "$ref": "#/components/schemas/Input_ToolUpdateEntry"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "remove": {
+            "items": {
+              "$ref": "#/components/schemas/Input_ToolReference"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "replace": {
+            "items": {
+              "$ref": "#/components/schemas/Input_ToolUpdateEntry"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "Input_ToolUpdateEntry": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/Input_ToolDefinitionEntry"
+          },
+          {
+            "$ref": "#/components/schemas/Input_ToolReferenceEntry"
           }
         ]
       },
@@ -35985,6 +37065,24 @@
         ],
         "type": "string"
       },
+      "Input_VideoAudio": {
+        "additionalProperties": true,
+        "properties": {
+          "audio_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "start_seconds": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "start_seconds"
+        ],
+        "type": "object"
+      },
       "Input_VideoContentLayer": {
         "enum": [
           "CONTENT_LAYER_UNSPECIFIED",
@@ -35993,6 +37091,34 @@
           "TRANSCRIPT"
         ],
         "type": "string"
+      },
+      "Input_VideoCrop": {
+        "additionalProperties": true,
+        "properties": {
+          "height": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "width": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "x": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "y": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "height",
+          "width",
+          "x",
+          "y"
+        ],
+        "type": "object"
       },
       "Input_VideoFileMetadata": {
         "additionalProperties": true,
@@ -36006,7 +37132,125 @@
         },
         "type": "object"
       },
+      "Input_VideoFrame": {
+        "additionalProperties": true,
+        "properties": {
+          "image_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "timestamp_seconds": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "timestamp_seconds"
+        ],
+        "type": "object"
+      },
+      "Input_VideoFrameOptions": {
+        "additionalProperties": true,
+        "description": "Frame sampling, crop and resize options for a video read.",
+        "properties": {
+          "crop": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_VideoCrop"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fps": {
+            "type": "number"
+          },
+          "size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_VideoSize"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "fps"
+        ],
+        "type": "object"
+      },
+      "Input_VideoMedia": {
+        "additionalProperties": true,
+        "properties": {
+          "audio": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_VideoAudio"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "frames": {
+            "items": {
+              "$ref": "#/components/schemas/Input_VideoFrame"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "prompt_cache_breakpoint": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_PromptCacheBreakpoint"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object"
+      },
       "Input_VideoMetadata": {
+        "additionalProperties": true,
+        "properties": {
+          "duration_seconds": {
+            "type": "number"
+          },
+          "has_audio": {
+            "type": "boolean"
+          },
+          "height": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "source_fps": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "width": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "duration_seconds",
+          "has_audio",
+          "height",
+          "width"
+        ],
+        "type": "object"
+      },
+      "Input_VideoMetadata2": {
         "additionalProperties": true,
         "properties": {
           "contentLayers": {
@@ -36038,6 +37282,326 @@
             ]
           }
         },
+        "type": "object"
+      },
+      "Input_VideoMetadataCall": {
+        "additionalProperties": true,
+        "properties": {
+          "agent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_Agent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "call_id": {
+            "type": "string"
+          },
+          "execution": {
+            "$ref": "#/components/schemas/Input_ToolExecution"
+          },
+          "file_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/Input_VideoMetadataCallType"
+          },
+          "video_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "call_id",
+          "execution"
+        ],
+        "type": "object"
+      },
+      "Input_VideoMetadataCallOutput": {
+        "additionalProperties": true,
+        "properties": {
+          "agent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_Agent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "call_id": {
+            "type": "string"
+          },
+          "execution": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_ToolExecution"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "output": {
+            "$ref": "#/components/schemas/Input_VideoMetadataOutput"
+          },
+          "type": {
+            "$ref": "#/components/schemas/Input_VideoMetadataCallOutputType"
+          }
+        },
+        "required": [
+          "type",
+          "call_id",
+          "output"
+        ],
+        "type": "object"
+      },
+      "Input_VideoMetadataCallOutputType": {
+        "enum": [
+          "video_metadata_call_output"
+        ],
+        "type": "string"
+      },
+      "Input_VideoMetadataCallType": {
+        "enum": [
+          "video_metadata_call"
+        ],
+        "type": "string"
+      },
+      "Input_VideoMetadataOutput": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/Input_VideoMetadata"
+          },
+          {
+            "type": "string"
+          }
+        ],
+        "description": "Source video properties, or a diagnostic string."
+      },
+      "Input_VideoModality": {
+        "enum": [
+          "frames",
+          "audio"
+        ],
+        "type": "string"
+      },
+      "Input_VideoReadCall": {
+        "additionalProperties": true,
+        "description": "A request to read an interval of video. Requests replay completed calls\nwith every field; responses may omit the interval fields.",
+        "properties": {
+          "agent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_Agent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "call_id": {
+            "type": "string"
+          },
+          "compression": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "end_seconds": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "execution": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_ToolExecution"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "file_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "frames": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_VideoFrameOptions"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "modalities": {
+            "items": {
+              "$ref": "#/components/schemas/Input_VideoModality"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "start_seconds": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/Input_ItemStatus"
+          },
+          "type": {
+            "$ref": "#/components/schemas/Input_VideoReadCallType"
+          },
+          "video_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "call_id",
+          "status"
+        ],
+        "type": "object"
+      },
+      "Input_VideoReadCallOutput": {
+        "additionalProperties": true,
+        "properties": {
+          "agent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_Agent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "call_id": {
+            "type": "string"
+          },
+          "execution": {
+            "$ref": "#/components/schemas/Input_ToolExecution"
+          },
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "output": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_VideoReadOutput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/Input_ItemStatus"
+          },
+          "type": {
+            "$ref": "#/components/schemas/Input_VideoReadCallOutputType"
+          }
+        },
+        "required": [
+          "type",
+          "call_id",
+          "execution",
+          "status"
+        ],
+        "type": "object"
+      },
+      "Input_VideoReadCallOutputType": {
+        "enum": [
+          "video_read_call_output"
+        ],
+        "type": "string"
+      },
+      "Input_VideoReadCallType": {
+        "enum": [
+          "video_read_call"
+        ],
+        "type": "string"
+      },
+      "Input_VideoReadOutput": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/Input_VideoMedia"
+          },
+          {
+            "type": "string"
+          }
+        ],
+        "description": "Timestamped frames and audio, or a diagnostic string."
+      },
+      "Input_VideoReadTool": {
+        "additionalProperties": true,
+        "description": "The `video_read` tool: reads metadata, frames and audio from video\nreferences in user messages.",
+        "properties": {
+          "execution": {
+            "$ref": "#/components/schemas/Input_ToolExecution"
+          }
+        },
+        "required": [
+          "execution"
+        ],
+        "type": "object"
+      },
+      "Input_VideoSize": {
+        "additionalProperties": true,
+        "properties": {
+          "height": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "width": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "height",
+          "width"
+        ],
         "type": "object"
       },
       "Input_VoiceConfig": {
@@ -36085,6 +37649,52 @@
       "Input_WaitAction": {
         "additionalProperties": true,
         "type": "object"
+      },
+      "Input_WaitTool20261101": {
+        "additionalProperties": true,
+        "description": "The tool the model calls when it has nothing to do until a running tool\ncall has a result. The API does not wait; the caller ends the wait.",
+        "properties": {
+          "cache_control": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_CacheControl"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "max_wait_seconds": {
+            "description": "Seconds, 1 through 86400.",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "name": {
+            "$ref": "#/components/schemas/Input_WaitTool20261101Name"
+          },
+          "type": {
+            "$ref": "#/components/schemas/Input_WaitTool20261101Type"
+          }
+        },
+        "required": [
+          "name",
+          "type"
+        ],
+        "type": "object"
+      },
+      "Input_WaitTool20261101Name": {
+        "enum": [
+          "wait"
+        ],
+        "type": "string"
+      },
+      "Input_WaitTool20261101Type": {
+        "enum": [
+          "wait_20261101"
+        ],
+        "type": "string"
       },
       "Input_WeatherOperation": {
         "additionalProperties": true,
@@ -36872,6 +38482,16 @@
           "id": {
             "type": "string"
           },
+          "results": {
+            "description": "Present with the `web_search_call.results` include.",
+            "items": {
+              "$ref": "#/components/schemas/Input_WebSearchResult"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
           "status": {
             "$ref": "#/components/schemas/Input_WebSearchStatus"
           },
@@ -36956,6 +38576,92 @@
         "required": [
           "pattern"
         ],
+        "type": "object"
+      },
+      "Input_WebSearchImageResult": {
+        "additionalProperties": true,
+        "properties": {
+          "caption": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "image_height": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "image_url": {
+            "type": "string"
+          },
+          "image_width": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "source_website_url": {
+            "type": "string"
+          },
+          "thumbnail_height": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "thumbnail_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "thumbnail_width": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "type": {
+            "$ref": "#/components/schemas/Input_WebSearchImageResultType"
+          }
+        },
+        "required": [
+          "type",
+          "image_url",
+          "source_website_url"
+        ],
+        "type": "object"
+      },
+      "Input_WebSearchImageResultType": {
+        "enum": [
+          "image_result"
+        ],
+        "type": "string"
+      },
+      "Input_WebSearchImageSettings": {
+        "additionalProperties": true,
+        "description": "`web_search.image_settings`.",
+        "properties": {
+          "caption": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "max_results": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
         "type": "object"
       },
       "Input_WebSearchOpenPage": {
@@ -37126,6 +38832,17 @@
         "type": "object"
       },
       "Input_WebSearchResult": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/Input_WebSearchTextResult"
+          },
+          {
+            "$ref": "#/components/schemas/Input_WebSearchImageResult"
+          }
+        ],
+        "description": "One `web_search_call.results` element."
+      },
+      "Input_WebSearchResult2": {
         "additionalProperties": true,
         "properties": {
           "encrypted_content": {
@@ -37159,7 +38876,7 @@
         "anyOf": [
           {
             "items": {
-              "$ref": "#/components/schemas/Input_WebSearchResult"
+              "$ref": "#/components/schemas/Input_WebSearchResult2"
             },
             "type": "array"
           },
@@ -37206,6 +38923,42 @@
         ],
         "type": "string"
       },
+      "Input_WebSearchTextResult": {
+        "additionalProperties": true,
+        "properties": {
+          "snippet": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "type": {
+            "$ref": "#/components/schemas/Input_WebSearchTextResultType"
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "type": "object"
+      },
+      "Input_WebSearchTextResultType": {
+        "enum": [
+          "text_result"
+        ],
+        "type": "string"
+      },
       "Input_WebSearchTool": {
         "additionalProperties": true,
         "properties": {
@@ -37213,6 +38966,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/Input_WebSearchFilters"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "image_settings": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Input_WebSearchImageSettings"
               },
               {
                 "type": "null"
@@ -38669,6 +40432,25 @@
         ],
         "type": "string"
       },
+      "Output_AsyncCompactionMessages": {
+        "additionalProperties": true,
+        "description": "Developer messages framing the items appended after an async compaction\nsummary's snapshot (`openai_models.rs` `AsyncCompactionMessages`).",
+        "properties": {
+          "after_suffix": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "before_suffix": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
       "Output_AttributionSourceId": {
         "additionalProperties": true,
         "properties": {
@@ -38816,6 +40598,12 @@
       "Output_AudioTranscription": {
         "additionalProperties": true,
         "properties": {
+          "languageCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "speakerLabel": {
             "type": [
               "string",
@@ -39234,6 +41022,22 @@
         },
         "type": "object"
       },
+      "Output_Base64Source": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "type": "string"
+          },
+          "media_type": {
+            "$ref": "#/components/schemas/Output_ImageMediaType"
+          }
+        },
+        "required": [
+          "data",
+          "media_type"
+        ],
+        "type": "object"
+      },
       "Output_Base64SourceType": {
         "enum": [
           "base64"
@@ -39542,6 +41346,12 @@
       "Output_BidiGenerateContentTranscription": {
         "additionalProperties": true,
         "properties": {
+          "endOffset": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "finished": {
             "type": [
               "boolean",
@@ -39555,6 +41365,12 @@
             ]
           },
           "speakerLabel": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "startOffset": {
             "type": [
               "string",
               "null"
@@ -41111,6 +42927,84 @@
           }
         ]
       },
+      "Output_ClockCall": {
+        "additionalProperties": true,
+        "description": "The model checked the hosted clock; no client tool result is expected.",
+        "properties": {
+          "agent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_Agent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "call_id": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/Output_ClockCallType"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "call_id"
+        ],
+        "type": "object"
+      },
+      "Output_ClockCallOutput": {
+        "additionalProperties": true,
+        "properties": {
+          "agent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_Agent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "call_id": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "output": {
+            "description": "RFC 3339 timestamp in UTC.",
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/Output_ClockCallOutputType"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "call_id",
+          "output"
+        ],
+        "type": "object"
+      },
+      "Output_ClockCallOutputType": {
+        "enum": [
+          "clock_call_output"
+        ],
+        "type": "string"
+      },
+      "Output_ClockCallType": {
+        "enum": [
+          "clock_call"
+        ],
+        "type": "string"
+      },
       "Output_CodeExecutionError": {
         "additionalProperties": true,
         "properties": {
@@ -42482,8 +44376,32 @@
                 "type": "null"
               }
             ]
+          },
+          "experimental": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_ReasoningExperimental"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Renews persistent reasoning for 24 hours during the current turn."
           }
         },
+        "type": "object"
+      },
+      "Output_ConfigurationText": {
+        "additionalProperties": true,
+        "description": "`configuration_update.text`: the output format for later responses.",
+        "properties": {
+          "format": {
+            "$ref": "#/components/schemas/Output_TextFormat"
+          }
+        },
+        "required": [
+          "format"
+        ],
         "type": "object"
       },
       "Output_ConfigurationUpdate": {
@@ -42514,6 +44432,27 @@
                 "type": "null"
               }
             ]
+          },
+          "text": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_ConfigurationText"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tools": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_ToolUpdate"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Changes which tools are available from this point in the conversation."
           },
           "type": {
             "$ref": "#/components/schemas/Output_ConfigurationUpdateType"
@@ -43013,6 +44952,141 @@
           }
         },
         "type": "object"
+      },
+      "Output_ContentPartBufferAppended": {
+        "additionalProperties": true,
+        "properties": {
+          "buffer_id": {
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "buffer_id",
+          "expires_at"
+        ],
+        "type": "object"
+      },
+      "Output_ContentPartBufferAudio": {
+        "additionalProperties": true,
+        "description": "Declares the format of the audio that will be appended to a buffer.",
+        "properties": {
+          "format": {
+            "$ref": "#/components/schemas/Output_InputAudioFormat"
+          },
+          "type": {
+            "$ref": "#/components/schemas/Output_ResponseInputAudioType"
+          }
+        },
+        "required": [
+          "type",
+          "format"
+        ],
+        "type": "object"
+      },
+      "Output_ContentPartBufferCreated": {
+        "additionalProperties": true,
+        "properties": {
+          "buffer_id": {
+            "type": "string"
+          },
+          "content": {
+            "$ref": "#/components/schemas/Output_ContentPartBufferAudio"
+          },
+          "expires_at": {
+            "description": "Unix timestamp in seconds when this unused buffer expires.",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "buffer_id",
+          "content",
+          "expires_at"
+        ],
+        "type": "object"
+      },
+      "Output_ContentPartBufferDeleted": {
+        "additionalProperties": true,
+        "properties": {
+          "buffer_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "buffer_id"
+        ],
+        "type": "object"
+      },
+      "Output_ContentPartBufferEvent": {
+        "description": "Server acknowledgements for content part buffer client events.",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/Output_ContentPartBufferCreated",
+            "properties": {
+              "type": {
+                "const": "content_part_buffer.created",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "type": "object"
+          },
+          {
+            "$ref": "#/components/schemas/Output_ContentPartBufferAppended",
+            "properties": {
+              "type": {
+                "const": "content_part_buffer.appended",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "type": "object"
+          },
+          {
+            "$ref": "#/components/schemas/Output_ContentPartBufferDeleted",
+            "properties": {
+              "type": {
+                "const": "content_part_buffer.deleted",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "Output_ContentPartBufferReference": {
+        "additionalProperties": true,
+        "description": "A reference to one temporary content buffer on this WebSocket\nconnection and lane; only valid inside user-message content in\n`response.create`.",
+        "properties": {
+          "buffer_id": {
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/Output_ContentPartBufferReferenceType"
+          }
+        },
+        "required": [
+          "type",
+          "buffer_id"
+        ],
+        "type": "object"
+      },
+      "Output_ContentPartBufferReferenceType": {
+        "enum": [
+          "content_part_buffer_reference"
+        ],
+        "type": "string"
       },
       "Output_ContentPartEvent": {
         "additionalProperties": true,
@@ -44513,6 +46587,43 @@
         ],
         "type": "object"
       },
+      "Output_CurrentTimeReminder": {
+        "additionalProperties": true,
+        "properties": {
+          "agent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_Agent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "current_time": {
+            "description": "RFC 3339 timestamp in UTC.",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/Output_CurrentTimeReminderType"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "current_time"
+        ],
+        "type": "object"
+      },
+      "Output_CurrentTimeReminderType": {
+        "enum": [
+          "current_time_reminder"
+        ],
+        "type": "string"
+      },
       "Output_CustomCall": {
         "additionalProperties": true,
         "properties": {
@@ -45103,7 +47214,7 @@
                 ]
               },
               "noul": {
-                "description": "Probability of yes, always within 0.01–0.99.",
+                "description": "Probability of yes: within 0.01–0.99 on `gemini-decision-1`, the\nfull 0–1 range on `gemini-decision-2`.",
                 "format": "double",
                 "type": [
                   "number",
@@ -47937,6 +50048,9 @@
           },
           {
             "$ref": "#/components/schemas/Output_FunctionOutputFile"
+          },
+          {
+            "$ref": "#/components/schemas/Output_ResponseInputAudio"
           }
         ]
       },
@@ -48194,7 +50308,7 @@
           "videoMetadata": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Output_VideoMetadata"
+                "$ref": "#/components/schemas/Output_VideoMetadata2"
               },
               {
                 "type": "null"
@@ -48880,6 +50994,13 @@
         "additionalProperties": true,
         "properties": {
           "b64_json": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "encrypted_edit_state": {
+            "description": "Sent back unchanged with the image to `POST /v1/images/edits`.",
             "type": [
               "string",
               "null"
@@ -49650,6 +51771,12 @@
         ],
         "type": "string"
       },
+      "Output_ImageBlockType": {
+        "enum": [
+          "image"
+        ],
+        "type": "string"
+      },
       "Output_ImageCall": {
         "additionalProperties": true,
         "properties": {
@@ -50187,6 +52314,32 @@
         },
         "type": "object"
       },
+      "Output_ImageMediaType": {
+        "enum": [
+          "image/jpeg",
+          "image/png",
+          "image/gif",
+          "image/webp"
+        ],
+        "type": "string"
+      },
+      "Output_ImageMetadata": {
+        "additionalProperties": true,
+        "description": "How the model uses an input image in a masked edit.",
+        "properties": {
+          "referenceType": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_ImageReferenceType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object"
+      },
       "Output_ImageModerationDetails": {
         "additionalProperties": true,
         "properties": {
@@ -50324,6 +52477,26 @@
         ],
         "type": "string"
       },
+      "Output_ImageReferenceType": {
+        "oneOf": [
+          {
+            "enum": [
+              "REFERENCE_TYPE_UNSPECIFIED"
+            ],
+            "type": "string"
+          },
+          {
+            "const": "BASE_IMAGE",
+            "description": "The image the mask applies to.",
+            "type": "string"
+          },
+          {
+            "const": "MASK",
+            "description": "White pixels mark the area to edit.",
+            "type": "string"
+          }
+        ]
+      },
       "Output_ImageTokenDetails": {
         "additionalProperties": true,
         "properties": {
@@ -50402,6 +52575,13 @@
             },
             "type": [
               "array",
+              "null"
+            ]
+          },
+          "model": {
+            "description": "The model used; may be a dated snapshot of the requested alias.",
+            "type": [
+              "string",
               "null"
             ]
           },
@@ -50516,6 +52696,30 @@
       "Output_IncrementalToolMessages": {
         "additionalProperties": true,
         "properties": {
+          "deferred_tools_exec_header": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "deferred_tools_search_header": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "exec_tools_removed_definitions_header": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "exec_tools_update_hint": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "namespace_instructions_cleared": {
             "type": [
               "string",
@@ -50922,6 +53126,26 @@
         ],
         "type": "string"
       },
+      "Output_InputAudioFormat": {
+        "additionalProperties": true,
+        "description": "`type` is a media type: `audio/wav`, `audio/mpeg`, `audio/mp4`,\n`audio/webm`, `audio/ogg`, or `audio/pcm` with `sample_rate`.",
+        "properties": {
+          "sample_rate": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "type": "object"
+      },
       "Output_InputContent": {
         "anyOf": [
           {
@@ -50932,6 +53156,16 @@
           },
           {
             "$ref": "#/components/schemas/Output_ResponseInputFile"
+          },
+          {
+            "$ref": "#/components/schemas/Output_ResponseInputAudio"
+          },
+          {
+            "$ref": "#/components/schemas/Output_ResponseInputVideoReference"
+          },
+          {
+            "$ref": "#/components/schemas/Output_ContentPartBufferReference",
+            "description": "WebSocket `response.create` only."
           }
         ]
       },
@@ -51069,6 +53303,30 @@
           },
           {
             "$ref": "#/components/schemas/Output_ProgramOutput"
+          },
+          {
+            "$ref": "#/components/schemas/Output_ReasoningDeadline"
+          },
+          {
+            "$ref": "#/components/schemas/Output_CurrentTimeReminder"
+          },
+          {
+            "$ref": "#/components/schemas/Output_ClockCall"
+          },
+          {
+            "$ref": "#/components/schemas/Output_ClockCallOutput"
+          },
+          {
+            "$ref": "#/components/schemas/Output_VideoMetadataCall"
+          },
+          {
+            "$ref": "#/components/schemas/Output_VideoMetadataCallOutput"
+          },
+          {
+            "$ref": "#/components/schemas/Output_VideoReadCall"
+          },
+          {
+            "$ref": "#/components/schemas/Output_VideoReadCallOutput"
           }
         ]
       },
@@ -51746,6 +54004,11 @@
       "Output_InteractionMedia": {
         "additionalProperties": true,
         "properties": {
+          "annotations": {
+            "description": "Image annotations: an `image_metadata` masked-edit role or a `url_citation`.",
+            "items": true,
+            "type": "array"
+          },
           "channels": {
             "format": "uint64",
             "minimum": 0,
@@ -51831,7 +54094,8 @@
       "Output_InteractionProcessingMode": {
         "enum": [
           "static",
-          "agentic"
+          "agentic",
+          "auto"
         ],
         "type": "string"
       },
@@ -52124,6 +54388,46 @@
               "type"
             ],
             "type": "object"
+          },
+          {
+            "$ref": "#/components/schemas/Output_InteractionStepBody",
+            "description": "Mid-conversation developer instructions and tool changes.",
+            "properties": {
+              "type": {
+                "const": "system_input",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "type": "object"
+          },
+          {
+            "$ref": "#/components/schemas/Output_InteractionStepBody",
+            "properties": {
+              "type": {
+                "const": "tool_search_call",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "type": "object"
+          },
+          {
+            "$ref": "#/components/schemas/Output_InteractionStepBody",
+            "properties": {
+              "type": {
+                "const": "tool_search_result",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "type": "object"
           }
         ]
       },
@@ -52131,6 +54435,13 @@
         "additionalProperties": true,
         "description": "Fields shared by native step variants; vendor-specific fields remain in rest.",
         "properties": {
+          "added_tools": {
+            "description": "Tools a `system_input` step adds from this point of the conversation.",
+            "items": {
+              "$ref": "#/components/schemas/Output_InteractionTool"
+            },
+            "type": "array"
+          },
           "arguments": true,
           "call_id": {
             "type": [
@@ -52161,6 +54472,13 @@
               "string",
               "null"
             ]
+          },
+          "removed_tools": {
+            "description": "Tools a `system_input` step removes from this point of the conversation.",
+            "items": {
+              "$ref": "#/components/schemas/Output_InteractionTool"
+            },
+            "type": "array"
           },
           "result": true,
           "server_name": {
@@ -52358,6 +54676,65 @@
         },
         "required": [
           "text"
+        ],
+        "type": "object"
+      },
+      "Output_InteractionTool": {
+        "additionalProperties": true,
+        "description": "Native tool declaration, including hosted tools and MCP configuration.",
+        "properties": {
+          "credential": true,
+          "defer_loading": {
+            "description": "The schema is loaded on demand through tool search.",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "execution": {
+            "description": "`server` or `client`, on a `tool_search` tool.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "parameters": true,
+          "server_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "short_description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "type": {
+            "type": "string"
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "type"
         ],
         "type": "object"
       },
@@ -53451,7 +55828,7 @@
           "videoMetadata": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Output_VideoMetadata"
+                "$ref": "#/components/schemas/Output_VideoMetadata2"
               },
               {
                 "type": "null"
@@ -55529,12 +57906,21 @@
         "type": "object"
       },
       "Output_MediaProcessing": {
-        "enum": [
-          "MEDIA_PROCESSING_UNSPECIFIED",
-          "STATIC",
-          "AGENTIC"
-        ],
-        "type": "string"
+        "oneOf": [
+          {
+            "enum": [
+              "MEDIA_PROCESSING_UNSPECIFIED",
+              "STATIC",
+              "AGENTIC"
+            ],
+            "type": "string"
+          },
+          {
+            "const": "AUTO",
+            "description": "The server picks static or agentic processing by video duration.",
+            "type": "string"
+          }
+        ]
       },
       "Output_MediaResolution": {
         "additionalProperties": true,
@@ -56091,6 +58477,18 @@
               }
             ]
           },
+          "defer_environment_context": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "defer_skill_tools": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
           "deferred_message_user_tools": {
             "type": [
               "boolean",
@@ -56285,6 +58683,12 @@
               "null"
             ]
           },
+          "pathless_host_skills": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
           "prefer_websockets": {
             "type": [
               "boolean",
@@ -56323,11 +58727,27 @@
               }
             ]
           },
+          "short_skill_tool_descriptions": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
           "shutdown_date": {
             "description": "Announced shutdown date (`YYYY-MM-DD`); explicit `null` when none is announced.",
             "type": [
               "string",
               "null"
+            ]
+          },
+          "skill_catalog_layout": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_SkillCatalogLayout"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "slug": {
@@ -56615,6 +59035,17 @@
       "Output_ModelCapabilities": {
         "additionalProperties": true,
         "properties": {
+          "async_tools": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_CapabilitySupport"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The `wait_20261101` tool and `tool_result` blocks whose `status` is\n`running`; replies from before December 2026 lack it."
+          },
           "batch": {
             "$ref": "#/components/schemas/Output_CapabilitySupport"
           },
@@ -56881,6 +59312,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/Output_AppsMessages"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "async_compaction": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_AsyncCompactionMessages"
               },
               {
                 "type": "null"
@@ -59964,6 +62405,16 @@
               }
             ]
           },
+          "imageMetadata": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_ImageMetadata"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "inlineData": {
             "anyOf": [
               {
@@ -60062,7 +62513,7 @@
           "videoMetadata": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Output_VideoMetadata"
+                "$ref": "#/components/schemas/Output_VideoMetadata2"
               },
               {
                 "type": "null"
@@ -65893,6 +68344,17 @@
               }
             ]
           },
+          "experimental": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_ReasoningExperimental"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Experimental reasoning capabilities (persistent reasoning, 2026-12-11)."
+          },
           "generate_summary": {
             "anyOf": [
               {
@@ -65943,6 +68405,64 @@
           "auto",
           "current_turn",
           "all_turns"
+        ],
+        "type": "string"
+      },
+      "Output_ReasoningDeadline": {
+        "additionalProperties": true,
+        "description": "The UTC deadline for the current turn of persistent reasoning.",
+        "properties": {
+          "agent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_Agent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "deadline": {
+            "description": "RFC 3339 timestamp in UTC.",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/Output_ReasoningDeadlineReason"
+          },
+          "type": {
+            "$ref": "#/components/schemas/Output_ReasoningDeadlineType"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "deadline",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "Output_ReasoningDeadlineReason": {
+        "anyOf": [
+          {
+            "enum": [
+              "activated",
+              "turn_start",
+              "updated"
+            ],
+            "type": "string"
+          },
+          {
+            "type": "string"
+          }
+        ],
+        "description": "Why the deadline item was emitted; a future reason is kept verbatim."
+      },
+      "Output_ReasoningDeadlineType": {
+        "enum": [
+          "reasoning_deadline"
         ],
         "type": "string"
       },
@@ -66037,6 +68557,23 @@
           }
         ]
       },
+      "Output_ReasoningExperimental": {
+        "additionalProperties": true,
+        "description": "`reasoning.experimental`: experimental reasoning capabilities.",
+        "properties": {
+          "persistent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_ReasoningPersistent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object"
+      },
       "Output_ReasoningItem": {
         "additionalProperties": true,
         "properties": {
@@ -66100,6 +68637,33 @@
           "reasoning"
         ],
         "type": "string"
+      },
+      "Output_ReasoningPersistent": {
+        "additionalProperties": true,
+        "description": "Persistent reasoning: the model works toward a goal until the deadline.\nRequires the `clock` tool and no `reasoning.effort`.",
+        "properties": {
+          "deadline": {
+            "$ref": "#/components/schemas/Output_ReasoningPersistentDeadline"
+          }
+        },
+        "required": [
+          "deadline"
+        ],
+        "type": "object"
+      },
+      "Output_ReasoningPersistentDeadline": {
+        "anyOf": [
+          {
+            "enum": [
+              "24h"
+            ],
+            "type": "string"
+          },
+          {
+            "type": "string"
+          }
+        ],
+        "description": "`\"24h\"` is the only documented value; any other string is kept verbatim."
       },
       "Output_ReasoningStatus": {
         "enum": [
@@ -66446,14 +69010,23 @@
         "type": "string"
       },
       "Output_RefusalCategory": {
-        "enum": [
-          "cyber",
-          "bio",
-          "frontier_llm",
-          "reasoning_extraction",
-          "general_harms"
-        ],
-        "type": "string"
+        "anyOf": [
+          {
+            "enum": [
+              "cyber",
+              "bio",
+              "frontier_llm",
+              "reasoning_extraction",
+              "general_harms",
+              "cryptanalysis"
+            ],
+            "type": "string"
+          },
+          {
+            "description": "A category newer than this declaration, kept verbatim.",
+            "type": "string"
+          }
+        ]
       },
       "Output_RefusalDelta": {
         "additionalProperties": true,
@@ -67642,6 +70215,14 @@
               "null"
             ]
           },
+          "tool_changes": {
+            "description": "The `tool_addition` and `tool_removal` blocks of the summarized\nmessages; sent back unchanged. Absent when there are none.",
+            "items": true,
+            "type": [
+              "array",
+              "null"
+            ]
+          },
           "type": {
             "$ref": "#/components/schemas/Output_ResponseCompactionBlockType"
           }
@@ -68642,12 +71223,72 @@
         "type": "object"
       },
       "Output_ResponseIncompleteReason": {
+        "oneOf": [
+          {
+            "enum": [
+              "max_messages",
+              "steered",
+              "interrupted",
+              "max_output_tokens",
+              "content_filter"
+            ],
+            "type": "string"
+          },
+          {
+            "const": "reasoning_deadline_exceeded",
+            "description": "Persistent reasoning ran out of time before the model's next step.",
+            "type": "string"
+          }
+        ]
+      },
+      "Output_ResponseInputAudio": {
+        "additionalProperties": true,
+        "description": "Audio in a user message or tool result: exactly one of a base64 data\nURL (`audio_url`) or an uploaded file (`file_id`).",
+        "properties": {
+          "audio_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "file_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "format": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_InputAudioFormat"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "prompt_cache_breakpoint": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_PromptCacheBreakpoint"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "type": {
+            "$ref": "#/components/schemas/Output_ResponseInputAudioType"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "type": "object"
+      },
+      "Output_ResponseInputAudioType": {
         "enum": [
-          "max_messages",
-          "steered",
-          "interrupted",
-          "max_output_tokens",
-          "content_filter"
+          "input_audio"
         ],
         "type": "string"
       },
@@ -69027,6 +71668,8 @@
         "additionalProperties": true,
         "properties": {
           "cache_write_tokens": {
+            "default": 0,
+            "description": "Compatible vendors such as xAI report cache reads without a write count.",
             "format": "int64",
             "type": "integer"
           },
@@ -69050,6 +71693,51 @@
           "cached_tokens"
         ],
         "type": "object"
+      },
+      "Output_ResponseInputVideoReference": {
+        "additionalProperties": true,
+        "description": "A video in a user message: `video_id` for a client read, `file_id` for\na server read through the Files API.",
+        "properties": {
+          "execution": {
+            "$ref": "#/components/schemas/Output_ToolExecution"
+          },
+          "file_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "prompt_cache_breakpoint": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_PromptCacheBreakpoint"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "type": {
+            "$ref": "#/components/schemas/Output_ResponseInputVideoReferenceType"
+          },
+          "video_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "execution"
+        ],
+        "type": "object"
+      },
+      "Output_ResponseInputVideoReferenceType": {
+        "enum": [
+          "input_video_reference"
+        ],
+        "type": "string"
       },
       "Output_ResponseLocalEnvironment": {
         "additionalProperties": true,
@@ -69287,11 +71975,22 @@
           },
           {
             "items": {
-              "$ref": "#/components/schemas/Output_ResponseTextBlock"
+              "$ref": "#/components/schemas/Output_ResponseMcpResultContentBlock"
             },
             "type": "array"
           }
         ]
+      },
+      "Output_ResponseMcpResultContentBlock": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/Output_ResponseTextBlock"
+          },
+          {
+            "$ref": "#/components/schemas/Output_ResponseMcpToolResultImageBlock"
+          }
+        ],
+        "description": "An MCP tool returns images under the `mcp-client-2026-11-21` beta."
       },
       "Output_ResponseMcpToolResultBlock": {
         "additionalProperties": true,
@@ -69322,6 +72021,39 @@
           "mcp_tool_result"
         ],
         "type": "string"
+      },
+      "Output_ResponseMcpToolResultImageBlock": {
+        "additionalProperties": true,
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/Output_ResponseMcpToolResultImageSource"
+          },
+          "type": {
+            "$ref": "#/components/schemas/Output_ImageBlockType"
+          }
+        },
+        "required": [
+          "type",
+          "source"
+        ],
+        "type": "object"
+      },
+      "Output_ResponseMcpToolResultImageSource": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/Output_Base64Source",
+            "properties": {
+              "type": {
+                "const": "base64",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "type": "object"
+          }
+        ]
       },
       "Output_ResponseMcpToolUseBlock": {
         "additionalProperties": true,
@@ -69778,6 +72510,30 @@
           },
           {
             "$ref": "#/components/schemas/Output_ResponseCustomToolCallOutput"
+          },
+          {
+            "$ref": "#/components/schemas/Output_ReasoningDeadline"
+          },
+          {
+            "$ref": "#/components/schemas/Output_CurrentTimeReminder"
+          },
+          {
+            "$ref": "#/components/schemas/Output_ClockCall"
+          },
+          {
+            "$ref": "#/components/schemas/Output_ClockCallOutput"
+          },
+          {
+            "$ref": "#/components/schemas/Output_VideoMetadataCall"
+          },
+          {
+            "$ref": "#/components/schemas/Output_VideoMetadataCallOutput"
+          },
+          {
+            "$ref": "#/components/schemas/Output_VideoReadCall"
+          },
+          {
+            "$ref": "#/components/schemas/Output_VideoReadCallOutput"
           }
         ],
         "description": "Native output items; input-only messages/references/triggers are excluded.\nSame-shape items are reused; response-specific required fields use separate structs."
@@ -72063,6 +74819,9 @@
             "$ref": "#/components/schemas/Output_SteeringEvent"
           },
           {
+            "$ref": "#/components/schemas/Output_ContentPartBufferEvent"
+          },
+          {
             "$ref": "#/components/schemas/Output_StreamEvent"
           }
         ],
@@ -72701,6 +75460,21 @@
           "signature"
         ],
         "type": "object"
+      },
+      "Output_SkillCatalogLayout": {
+        "anyOf": [
+          {
+            "enum": [
+              "legacy",
+              "descriptions",
+              "descriptions_and_names"
+            ],
+            "type": "string"
+          },
+          {
+            "type": "string"
+          }
+        ]
       },
       "Output_SkillReference": {
         "additionalProperties": true,
@@ -74702,6 +77476,14 @@
       "Output_ThinkingDelta": {
         "additionalProperties": true,
         "properties": {
+          "estimated_tokens": {
+            "description": "Thinking tokens since the previous count; present, possibly null,\nunder the `thinking-token-count-2026-05-13` beta.",
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
           "thinking": {
             "type": "string"
           }
@@ -75147,6 +77929,33 @@
               "type"
             ],
             "type": "object"
+          },
+          {
+            "$ref": "#/components/schemas/Output_ToolMarker",
+            "description": "Hosted clock, required by persistent reasoning.",
+            "properties": {
+              "type": {
+                "const": "clock",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "type": "object"
+          },
+          {
+            "$ref": "#/components/schemas/Output_VideoReadTool",
+            "properties": {
+              "type": {
+                "const": "video_read",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "type": "object"
           }
         ]
       },
@@ -75491,6 +78300,18 @@
         ],
         "type": "string"
       },
+      "Output_ToolDefinitionEntry": {
+        "additionalProperties": true,
+        "properties": {
+          "definition": {
+            "$ref": "#/components/schemas/Output_Tool"
+          }
+        },
+        "required": [
+          "definition"
+        ],
+        "type": "object"
+      },
       "Output_ToolExecution": {
         "enum": [
           "server",
@@ -75650,6 +78471,49 @@
           "code_mode_only"
         ],
         "type": "string"
+      },
+      "Output_ToolReference": {
+        "additionalProperties": true,
+        "description": "Selects a declared tool: `function`/`custom` by `name` (and\n`namespace`), `namespace` by `name`, `mcp` by `server_label` (and\nmethod `name`), or a hosted tool by its `type` alone.",
+        "properties": {
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "namespace": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "server_label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "type": "object"
+      },
+      "Output_ToolReferenceEntry": {
+        "additionalProperties": true,
+        "properties": {
+          "reference": {
+            "$ref": "#/components/schemas/Output_ToolReference"
+          }
+        },
+        "required": [
+          "reference"
+        ],
+        "type": "object"
       },
       "Output_ToolResponse": {
         "additionalProperties": true,
@@ -75838,15 +78702,68 @@
         "type": "object"
       },
       "Output_ToolType": {
-        "enum": [
-          "TOOL_TYPE_UNSPECIFIED",
-          "GOOGLE_SEARCH_WEB",
-          "GOOGLE_SEARCH_IMAGE",
-          "URL_CONTEXT",
-          "GOOGLE_MAPS",
-          "FILE_SEARCH"
-        ],
-        "type": "string"
+        "oneOf": [
+          {
+            "enum": [
+              "TOOL_TYPE_UNSPECIFIED",
+              "GOOGLE_SEARCH_WEB",
+              "GOOGLE_SEARCH_IMAGE",
+              "URL_CONTEXT",
+              "GOOGLE_MAPS",
+              "FILE_SEARCH"
+            ],
+            "type": "string"
+          },
+          {
+            "const": "MEDIA_PROCESSING",
+            "description": "Hidden media understanding tools, such as agentic video processing.",
+            "type": "string"
+          }
+        ]
+      },
+      "Output_ToolUpdate": {
+        "additionalProperties": true,
+        "description": "`configuration_update.tools`: `add` and/or `remove`, or `replace` alone.",
+        "properties": {
+          "add": {
+            "items": {
+              "$ref": "#/components/schemas/Output_ToolUpdateEntry"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "remove": {
+            "items": {
+              "$ref": "#/components/schemas/Output_ToolReference"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "replace": {
+            "items": {
+              "$ref": "#/components/schemas/Output_ToolUpdateEntry"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "Output_ToolUpdateEntry": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/Output_ToolDefinitionEntry"
+          },
+          {
+            "$ref": "#/components/schemas/Output_ToolReferenceEntry"
+          }
+        ]
       },
       "Output_ToolUsage": {
         "additionalProperties": true,
@@ -77618,6 +80535,24 @@
         ],
         "type": "string"
       },
+      "Output_VideoAudio": {
+        "additionalProperties": true,
+        "properties": {
+          "audio_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "start_seconds": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "start_seconds"
+        ],
+        "type": "object"
+      },
       "Output_VideoContentLayer": {
         "enum": [
           "CONTENT_LAYER_UNSPECIFIED",
@@ -77626,6 +80561,34 @@
           "TRANSCRIPT"
         ],
         "type": "string"
+      },
+      "Output_VideoCrop": {
+        "additionalProperties": true,
+        "properties": {
+          "height": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "width": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "x": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "y": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "height",
+          "width",
+          "x",
+          "y"
+        ],
+        "type": "object"
       },
       "Output_VideoFileMetadata": {
         "additionalProperties": true,
@@ -77639,7 +80602,125 @@
         },
         "type": "object"
       },
+      "Output_VideoFrame": {
+        "additionalProperties": true,
+        "properties": {
+          "image_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "timestamp_seconds": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "timestamp_seconds"
+        ],
+        "type": "object"
+      },
+      "Output_VideoFrameOptions": {
+        "additionalProperties": true,
+        "description": "Frame sampling, crop and resize options for a video read.",
+        "properties": {
+          "crop": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_VideoCrop"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fps": {
+            "type": "number"
+          },
+          "size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_VideoSize"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "fps"
+        ],
+        "type": "object"
+      },
+      "Output_VideoMedia": {
+        "additionalProperties": true,
+        "properties": {
+          "audio": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_VideoAudio"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "frames": {
+            "items": {
+              "$ref": "#/components/schemas/Output_VideoFrame"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "prompt_cache_breakpoint": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_PromptCacheBreakpoint"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object"
+      },
       "Output_VideoMetadata": {
+        "additionalProperties": true,
+        "properties": {
+          "duration_seconds": {
+            "type": "number"
+          },
+          "has_audio": {
+            "type": "boolean"
+          },
+          "height": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "source_fps": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "width": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "duration_seconds",
+          "has_audio",
+          "height",
+          "width"
+        ],
+        "type": "object"
+      },
+      "Output_VideoMetadata2": {
         "additionalProperties": true,
         "properties": {
           "contentLayers": {
@@ -77671,6 +80752,326 @@
             ]
           }
         },
+        "type": "object"
+      },
+      "Output_VideoMetadataCall": {
+        "additionalProperties": true,
+        "properties": {
+          "agent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_Agent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "call_id": {
+            "type": "string"
+          },
+          "execution": {
+            "$ref": "#/components/schemas/Output_ToolExecution"
+          },
+          "file_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/Output_VideoMetadataCallType"
+          },
+          "video_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "call_id",
+          "execution"
+        ],
+        "type": "object"
+      },
+      "Output_VideoMetadataCallOutput": {
+        "additionalProperties": true,
+        "properties": {
+          "agent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_Agent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "call_id": {
+            "type": "string"
+          },
+          "execution": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_ToolExecution"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "output": {
+            "$ref": "#/components/schemas/Output_VideoMetadataOutput"
+          },
+          "type": {
+            "$ref": "#/components/schemas/Output_VideoMetadataCallOutputType"
+          }
+        },
+        "required": [
+          "type",
+          "call_id",
+          "output"
+        ],
+        "type": "object"
+      },
+      "Output_VideoMetadataCallOutputType": {
+        "enum": [
+          "video_metadata_call_output"
+        ],
+        "type": "string"
+      },
+      "Output_VideoMetadataCallType": {
+        "enum": [
+          "video_metadata_call"
+        ],
+        "type": "string"
+      },
+      "Output_VideoMetadataOutput": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/Output_VideoMetadata"
+          },
+          {
+            "type": "string"
+          }
+        ],
+        "description": "Source video properties, or a diagnostic string."
+      },
+      "Output_VideoModality": {
+        "enum": [
+          "frames",
+          "audio"
+        ],
+        "type": "string"
+      },
+      "Output_VideoReadCall": {
+        "additionalProperties": true,
+        "description": "A request to read an interval of video. Requests replay completed calls\nwith every field; responses may omit the interval fields.",
+        "properties": {
+          "agent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_Agent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "call_id": {
+            "type": "string"
+          },
+          "compression": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "end_seconds": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "execution": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_ToolExecution"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "file_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "frames": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_VideoFrameOptions"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "modalities": {
+            "items": {
+              "$ref": "#/components/schemas/Output_VideoModality"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "start_seconds": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/Output_ItemStatus"
+          },
+          "type": {
+            "$ref": "#/components/schemas/Output_VideoReadCallType"
+          },
+          "video_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "call_id",
+          "status"
+        ],
+        "type": "object"
+      },
+      "Output_VideoReadCallOutput": {
+        "additionalProperties": true,
+        "properties": {
+          "agent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_Agent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "call_id": {
+            "type": "string"
+          },
+          "execution": {
+            "$ref": "#/components/schemas/Output_ToolExecution"
+          },
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "output": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_VideoReadOutput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/Output_ItemStatus"
+          },
+          "type": {
+            "$ref": "#/components/schemas/Output_VideoReadCallOutputType"
+          }
+        },
+        "required": [
+          "type",
+          "call_id",
+          "execution",
+          "status"
+        ],
+        "type": "object"
+      },
+      "Output_VideoReadCallOutputType": {
+        "enum": [
+          "video_read_call_output"
+        ],
+        "type": "string"
+      },
+      "Output_VideoReadCallType": {
+        "enum": [
+          "video_read_call"
+        ],
+        "type": "string"
+      },
+      "Output_VideoReadOutput": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/Output_VideoMedia"
+          },
+          {
+            "type": "string"
+          }
+        ],
+        "description": "Timestamped frames and audio, or a diagnostic string."
+      },
+      "Output_VideoReadTool": {
+        "additionalProperties": true,
+        "description": "The `video_read` tool: reads metadata, frames and audio from video\nreferences in user messages.",
+        "properties": {
+          "execution": {
+            "$ref": "#/components/schemas/Output_ToolExecution"
+          }
+        },
+        "required": [
+          "execution"
+        ],
+        "type": "object"
+      },
+      "Output_VideoSize": {
+        "additionalProperties": true,
+        "properties": {
+          "height": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "width": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "height",
+          "width"
+        ],
         "type": "object"
       },
       "Output_VocabularyDto": {
@@ -77945,6 +81346,16 @@
           "id": {
             "type": "string"
           },
+          "results": {
+            "description": "Present with the `web_search_call.results` include.",
+            "items": {
+              "$ref": "#/components/schemas/Output_WebSearchResult"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
           "status": {
             "$ref": "#/components/schemas/Output_WebSearchStatus"
           },
@@ -78029,6 +81440,94 @@
         "required": [
           "pattern"
         ],
+        "type": "object"
+      },
+      "Output_WebSearchImageResult": {
+        "additionalProperties": true,
+        "properties": {
+          "caption": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "image_height": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "image_url": {
+            "type": "string"
+          },
+          "image_width": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "source_website_url": {
+            "type": "string"
+          },
+          "thumbnail_height": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "thumbnail_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "thumbnail_width": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "type": {
+            "$ref": "#/components/schemas/Output_WebSearchImageResultType"
+          }
+        },
+        "required": [
+          "type",
+          "caption",
+          "image_url",
+          "source_website_url",
+          "thumbnail_url"
+        ],
+        "type": "object"
+      },
+      "Output_WebSearchImageResultType": {
+        "enum": [
+          "image_result"
+        ],
+        "type": "string"
+      },
+      "Output_WebSearchImageSettings": {
+        "additionalProperties": true,
+        "description": "`web_search.image_settings`.",
+        "properties": {
+          "caption": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "max_results": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
         "type": "object"
       },
       "Output_WebSearchOpenPage": {
@@ -78141,6 +81640,17 @@
         ],
         "type": "object"
       },
+      "Output_WebSearchResult": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/Output_WebSearchTextResult"
+          },
+          {
+            "$ref": "#/components/schemas/Output_WebSearchImageResult"
+          }
+        ],
+        "description": "One `web_search_call.results` element."
+      },
       "Output_WebSearchSource": {
         "additionalProperties": true,
         "properties": {
@@ -78173,6 +81683,42 @@
         ],
         "type": "string"
       },
+      "Output_WebSearchTextResult": {
+        "additionalProperties": true,
+        "properties": {
+          "snippet": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "type": {
+            "$ref": "#/components/schemas/Output_WebSearchTextResultType"
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "type": "object"
+      },
+      "Output_WebSearchTextResultType": {
+        "enum": [
+          "text_result"
+        ],
+        "type": "string"
+      },
       "Output_WebSearchTool": {
         "additionalProperties": true,
         "properties": {
@@ -78180,6 +81726,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/Output_WebSearchFilters"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "image_settings": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_WebSearchImageSettings"
               },
               {
                 "type": "null"
@@ -103238,11 +106794,12 @@
             }
           },
           {
-            "description": "",
+            "description": "Sent as repeated `ids[]` keys.",
             "in": "query",
             "name": "ids",
             "required": false,
             "schema": {
+              "description": "Sent as repeated `ids[]` keys.",
               "items": {
                 "type": "string"
               },
@@ -105732,6 +109289,22 @@
             "schema": {
               "type": [
                 "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "description": "Sent as repeated `lifecycle[]` keys.",
+            "in": "query",
+            "name": "lifecycle",
+            "required": false,
+            "schema": {
+              "description": "Sent as repeated `lifecycle[]` keys.",
+              "items": {
+                "$ref": "#/components/schemas/Input_ModelLifecycle"
+              },
+              "type": [
+                "array",
                 "null"
               ]
             }
