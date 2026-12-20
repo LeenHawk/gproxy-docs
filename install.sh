@@ -802,7 +802,8 @@ fetch "$(asset_url "$tag" SHA256SUMS)" "$work/SHA256SUMS"
 say downloading "$asset ($version)"
 fetch_progress "$(asset_url "$tag" "$asset")" "$work/$asset"
 
-expected="$(awk -v name="$asset" '$2 == name || $2 == "*" name { print $1; exit }' "$work/SHA256SUMS")"
+# A SHA256SUMS rewritten on Windows has CRLF line endings.
+expected="$(tr -d '\r' < "$work/SHA256SUMS" | awk -v name="$asset" '$2 == name || $2 == "*" name { print $1; exit }')"
 [ -n "$expected" ] || die no_sum "$asset"
 [ "$(sha256 "$work/$asset")" = "$expected" ] || die bad_sum "$asset"
 say verified
