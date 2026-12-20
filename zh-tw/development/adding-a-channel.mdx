@@ -25,7 +25,7 @@ sidebarTitle: "新增渠道"
 
 渠道實現兩個 trait，寫成兩個 `impl` 區塊：
 
-- `gproxy_upstream::UpstreamKind` 承載身份和帳戶側：`id`，以及 `display_name`、`login_modes`、`login_variants`、`credential_kinds`、`validate_credential_secret`、`initial_credential_expiry`、`default_connection`、`default_connection_for`、`credential_refresh`、`oauth_authorization_code` 和 `oauth_device_code`。只有 `id` 必須實現。
+- `gproxy_upstream::UpstreamKind` 承載身份和帳戶側：`id`，以及 `display_name`、`login_modes`、`login_variants`、`credential_kinds`、`complete_credential`、`validate_credential_secret`、`initial_credential_expiry`、`default_connection`、`default_connection_for`、`credential_refresh`、`oauth_authorization_code` 和 `oauth_device_code`。只有 `id` 必須實現。
 - `gproxy_channel::channel::BaseChannel` 繼承 `UpstreamKind`，承載模型側：descriptor、請求準備、各個操作、配額、用量和服務。它沒有必須實現的方法。
 
 ```rust
@@ -105,6 +105,8 @@ impl BaseChannel for Acme {
 ### 憑證與重新整理
 
 運維已有的金鑰走普通的憑證新增和更新介面，用 `validate_credential_secret` 校驗格式（它和 `initial_credential_expiry` 都是 `UpstreamKind` 的方法）。如果材料在首次使用前需要聯網換取（例如尚未換取令牌的服務帳號金鑰），由 `initial_credential_expiry` 返回 `Some(0)`，並透過 `CredentialRefresh` 實現換取過程。
+
+如果通道要自己產生 secret 的一部分（簽名金鑰、識別碼），覆寫 `complete_credential`。宿主在每次新增憑證和每次修改 secret 時先呼叫它再做校驗，修改時會同時傳入已儲存的 secret，並儲存它回傳的 secret。它回傳的公開資訊會按鍵寫入憑證的 metadata。該方法是同步的，不發起網路請求。`claudeapi` 用它實現 `federation` 憑證類型。
 
 重新整理返回完整替換的金鑰和過期時間，以及可選的公開 metadata（`None` 表示保留原值）。宿主用同一個版本 CAS 一起儲存這三項。金鑰不得放進 metadata。
 

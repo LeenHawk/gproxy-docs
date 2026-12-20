@@ -46,7 +46,7 @@ A channel implements two traits, in two `impl` blocks:
 
 - `gproxy_upstream::UpstreamKind` holds the identity and the account side:
   `id`, plus `display_name`, `login_modes`, `login_variants`, `credential_kinds`,
-  `validate_credential_secret`, `initial_credential_expiry`,
+  `complete_credential`, `validate_credential_secret`, `initial_credential_expiry`,
   `default_connection`, `default_connection_for`, `credential_refresh`,
   `oauth_authorization_code` and `oauth_device_code`. `id` is the only
   required method.
@@ -185,6 +185,14 @@ If the material needs a network exchange before first use (an unexchanged
 service-account key, for example), return `Some(0)` from
 `initial_credential_expiry` and implement the exchange through
 `CredentialRefresh`.
+
+If the channel generates part of the secret itself (a signing key, an
+identifier), override `complete_credential`. The host calls it before
+validation on every create and on every edit of the secret, with the stored
+secret on an edit, and stores the secret it returns. Public facts it returns
+are written into the credential's metadata key by key. It is synchronous and
+makes no network call. `claudeapi` uses it for the `federation` credential
+type.
 
 A refresh returns a full replacement of the secret and expiry, plus optional
 public metadata (`None` keeps the existing metadata). The host persists all

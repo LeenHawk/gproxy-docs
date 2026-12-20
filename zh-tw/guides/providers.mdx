@@ -18,7 +18,7 @@ description: "選擇渠道、新增供應商與憑證，設定登入、額度查
 | `antigravity` | 透過 Antigravity 編輯器使用的 Code Assist 主機存取 Google 帳號 | OAuth |
 | `aws_bedrock` | AWS Bedrock。介面隨模型而定：Anthropic 模型走 `InvokeModel`（event-stream 轉成 Claude SSE），GPT、Grok、Qwen、DeepSeek 等走 OpenAI 相容的 Chat Completions | AWS 金鑰對，或 Bedrock API key |
 | `azure` | Azure OpenAI，以及 Azure AI Foundry 託管的 Anthropic 模型 | `{"api_key"}` |
-| `claudeapi` | Anthropic 官方 API、其 OpenAI 相容層和成本報表。未限定到單一 workspace 的金鑰必須填寫 `workspace_id` | `{"api_key", "quota_api_key"?, "workspace_id"?}` |
+| [`claudeapi`](#anthropic-工作負載身分聯合) | Anthropic 官方 API、其 OpenAI 相容層和成本報表。未限定到單一 workspace 的金鑰必須填寫 `workspace_id` | `{"api_key", "quota_api_key"?, "workspace_id"?}`，或工作負載身分聯合金鑰對（`federation`） |
 | `claudecode` | Claude.ai 訂閱，按 Claude Code CLI 的請求方式存取 | OAuth 登入，或 `claude setup-token` 產生的一年期 token，存為 `{"api_key"}`（不刷新，不能查詢額度） |
 | `claudeweb` | claude.ai 瀏覽器工作階段，輸出為 Claude Messages SSE | 工作階段 cookie + 組織 |
 | `cline` | Cline 自己的帳號，`api.cline.bot` | `{"api_key"}` 或 OAuth |
@@ -96,6 +96,75 @@ curl -s -X POST http://127.0.0.1:8787/admin/api/providers \
 | --- | --- |
 | Google 回傳 403 `The caller does not have permission` | Google 拒絕了這次請求。用同一個帳號、同一個出口在瀏覽器中開啟 AI Studio 傳一則訊息；瀏覽器裡同樣失敗時，問題在帳號或出口，與 GPROXY 無關。 |
 | Google 回傳 503 `This model is currently experiencing high demand` | Google 一側該模型容量不足，稍後重試或換一個模型。 |
+
+### Anthropic 工作負載身分聯合
+
+`claudeapi` 支援第二種憑證類型 `federation`。它不使用 API Key，而是透過 Anthropic 的 [Workload Identity Federation](https://platform.claude.com/docs/en/manage-claude/workload-identity-federation)（工作負載身分聯合）以服務帳號的身分驗證。組織不能使用長期 API Key 時使用它。例如，擁有 Cyber Verification Program Defense Access 的工作區在 2027 年 2 月 28 日之前只能使用七天內到期的 API Key，此後不能再使用 API Key。
+
+這裡由 GPROXY 自己擔任身分提供者。每個憑證儲存一把 P-256 私鑰，GPROXY 用它簽發 JWT，在 `/v1/oauth/token` 把 JWT 換成短期存取權杖，再以 `Authorization: Bearer` 傳送該權杖。簽發者在 Claude Console 中以 JWKS 來源 `inline` 登記：公鑰只需貼上一次，Anthropic 不會連線到 GPROXY。不需要公開網址，也不需要雲端廠商的身分服務。
+
+#### 建立憑證
+
+1. 在供應商的**憑證**頁建立類型為**工作負載身分聯合 (WIF)** 的憑證，各欄位留空。GPROXY 會產生金鑰對和金鑰 ID、形如 `https://gproxy.invalid/<隨機字串>` 的簽發者 URL，以及主體 `gproxy`。要使用自己的值，可填寫**簽發者 URL**、**主體**、**受眾**，或貼上 PKCS#8 PEM 格式的 P-256 私鑰。
+2. 開啟該憑證。**需要登記到 Claude Console 的值**一欄列出簽發者 URL、JWK 格式的公鑰、主體，以及已設定的受眾，每項都有複製按鈕。這裡不顯示私鑰。
+
+透過管理 API 建立也一樣。這些值在回應的 `metadata.federation` 裡，之後每次讀取該憑證也會回傳：
+
+```sh
+curl -s -X POST http://127.0.0.1:8787/admin/api/credentials \
+  -H "Authorization: Bearer $GPROXY_KEY" -H 'content-type: application/json' \
+  -d '{"providerId":"<供應商 id>","authKind":"federation","secret":{}}'
+```
+
+#### 在 Claude Console 中設定
+
+以下步驟需要 Anthropic 組織的管理員角色，在 Claude Console 的 [Workload identity](https://platform.claude.com/keys/workload-identity) 頁面完成。
+
+1. 建立服務帳號（service account），並把它加為目標工作區的成員。使用 Cyber Verification Program 時，目標工作區是指派了該計畫的工作區，不能是預設工作區。
+2. 建立聯合身分簽發者（federation issuer）。簽發者 URL 填 GPROXY 顯示的值，JWKS 來源選 `inline`，把 JWK 作為 `keys` 陣列的唯一元素貼上。
+3. 為該簽發者建立聯合規則（federation rule）。主體比對 GPROXY 顯示的主體（未修改時為 `gproxy`）；設定了受眾的話，也要比對受眾。目標選第 1 步的服務帳號，並對它所在的工作區啟用規則。權限範圍選 `workspace:inference`（Messages、token 計數、Models 和 OpenAI 相容聊天介面）或 `workspace:developer`（另含 Files）。權杖有效期最長可設為 86400 秒，實際生效的時長見[續期與失敗](#續期與失敗)。
+4. 回到 GPROXY，編輯該憑證，填寫**聯合規則 ID**（`fdrl_...`）和**組織 ID**（Console 的 Organization 頁面上的 UUID）。規則對多個工作區啟用時，必須填寫**工作區 ID**（`wrkspc_...`）。**服務帳號 ID**（`svac_...`）可不填；填寫時必須是規則指向的服務帳號。
+
+GPROXY 會在下一次請求時換取第一個權杖，也可以在憑證詳細資料裡點**更新權杖**。規則 ID 和組織 ID 填好之前，憑證只是儲存著，不會發起換取。
+
+透過管理 API 時，第 4 步就是修改 secret。不含 `private_key` 的修改只變更它列出的欄位，已儲存的私鑰不變；值為 `null` 表示刪除該欄位。
+
+```sh
+curl -s -X PATCH http://127.0.0.1:8787/admin/api/credentials/{id} \
+  -H "Authorization: Bearer $GPROXY_KEY" -H 'content-type: application/json' \
+  -d '{"secret":{"federation_rule_id":"fdrl_...","organization_id":"00000000-0000-0000-0000-000000000000"}}'
+```
+
+#### Secret 欄位
+
+| 欄位 | 含義 |
+| --- | --- |
+| `private_key` | P-256 私鑰，PKCS#8 PEM。新建憑證時未提供則自動產生。 |
+| `key_id` | JWT 標頭和 JWK 裡的 `kid`，隨私鑰一起產生。 |
+| `issuer` | `iss` 宣告，必須與 Claude Console 中登記的簽發者 URL 逐字元一致。 |
+| `subject` | 規則比對的 `sub` 宣告，預設 `gproxy`。 |
+| `audience` | 選填的 `aud` 宣告，只有設定時才傳送。 |
+| `federation_rule_id` | `fdrl_...`，換取權杖時必需。 |
+| `organization_id` | 組織的 UUID，換取權杖時必需。 |
+| `service_account_id` | 選填，`svac_...`。 |
+| `workspace_id` | `wrkspc_...`，規則涵蓋多個工作區時必需。 |
+| `quota_api_key` | 選填，用於成本報表的 Admin API Key。 |
+
+#### 續期與失敗
+
+- 每次換取都會簽發一個新的 JWT，有效期一小時，帶有新的 `jti`，因為 Anthropic 對每個 JWT 只接受一次。
+- Anthropic 簽發的權杖有效期取規則的權杖有效期與 JWT 剩餘有效期的兩倍之間的較小值。簽發者的 JWT 最長有效期預設為一小時，所以即使規則允許更長，權杖最多有效兩小時。
+- 請求用到該憑證且權杖將在五分鐘內到期時（有效期不足十分鐘的權杖，為剩餘不到一半時），GPROXY 會換取新權杖。如果這次換取因網路錯誤、429 或 5xx 失敗，目前的權杖在有效期內繼續使用，之後的請求會再次嘗試。
+- 如果 Anthropic 以 401 或 400 拒絕換取，憑證會被標記為 `dead` 並記錄原因。Anthropic 對所有被拒絕的 JWT 都回傳同樣的 `Authentication failed`，真實原因在 Workload identity 頁面的驗證歷史裡。修正後，在憑證上點**重設健康狀態**，再點**更新權杖**。
+- Anthropic 允許 30 秒的時鐘偏差，請保持主機時鐘同步。
+- 權杖在換取時已限定到一個工作區，因此 GPROXY 不會隨它傳送 `anthropic-workspace-id`。
+- 該權杖不能讀取組織的成本報表。這種憑證只有在 `quota_api_key` 填了 Admin API Key 時才能查詢上游額度；每個回應裡的限流標頭照常記錄。
+
+#### 更換金鑰
+
+`inline` 模式下 Anthropic 不會自動取得公鑰，新金鑰必須手動登記。在 Claude Console 的簽發者包含新公鑰之前，用新金鑰簽發的 JWT 都會被拒絕。修改簽發者 URL、主體或受眾也一樣：要同步修改 Claude Console 裡的簽發者或規則。
+
+要不中斷地更換金鑰：新建第二個憑證，**簽發者 URL** 和**主體**填成與舊憑證相同的值；把它的 JWK 加到簽發者的 `keys` 陣列裡，與舊公鑰並存；填好規則 ID 和組織 ID；然後刪除舊憑證，並從簽發者裡移除舊的 JWK。
 
 ### 接入相容服務
 

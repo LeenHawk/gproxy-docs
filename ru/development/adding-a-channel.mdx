@@ -50,7 +50,7 @@ upstream-сервису: путь, зависящий от операции; т�
 
 - `gproxy_upstream::UpstreamKind` содержит идентичность и сторону учётной
   записи: `id`, а также `display_name`, `login_modes`, `login_variants`, `credential_kinds`,
-  `validate_credential_secret`, `initial_credential_expiry`,
+  `complete_credential`, `validate_credential_secret`, `initial_credential_expiry`,
   `default_connection`, `default_connection_for`, `credential_refresh`,
   `oauth_authorization_code` и `oauth_device_code`. Обязателен только `id`.
 - `gproxy_channel::channel::BaseChannel` расширяет `UpstreamKind` и содержит
@@ -201,6 +201,14 @@ upstream это указал, сколько ждать. Реализация п
 Если перед первым использованием нужен сетевой обмен (например, ключ
 сервисного аккаунта ещё не обменян на токен), верните `Some(0)` из
 `initial_credential_expiry` и реализуйте обмен через `CredentialRefresh`.
+
+Если канал сам генерирует часть секрета (ключ подписи, идентификатор),
+переопределите `complete_credential`. Хост вызывает его перед проверкой при
+каждом создании и при каждом изменении секрета (при изменении — вместе с
+сохранённым секретом) и сохраняет возвращённый секрет. Возвращённые публичные
+сведения записываются в метаданные учётных данных по ключам. Метод синхронный
+и не обращается к сети. `claudeapi` использует его для типа учётных данных
+`federation`.
 
 Обновление возвращает полную замену секрета и срока действия, а также
 необязательные публичные метаданные (`None` сохраняет прежние). Хост сохраняет
