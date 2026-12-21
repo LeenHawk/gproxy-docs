@@ -163,7 +163,7 @@ curl -s -X PATCH http://127.0.0.1:8787/admin/api/credentials/{id} \
 | `key_id` | JWT 头部和 JWK 里的 `kid`，随私钥一起生成。 |
 | `issuer` | `iss` 声明，必须与 Claude Console 中登记的颁发者 URL 逐字符一致。 |
 | `subject` | 规则匹配的 `sub` 声明，默认 `gproxy`。 |
-| `audience` | 可选的 `aud` 声明，只有设置时才发送。 |
+| `audience` | `aud` 声明，总是会发送，默认为 `https://api.anthropic.com`；Anthropic 会拒绝不带 `aud` 的身份令牌。 |
 | `federation_rule_id` | `fdrl_...`，换取令牌时必需。 |
 | `organization_id` | 组织的 UUID，换取令牌时必需。 |
 | `service_account_id` | 可选，`svac_...`。 |

@@ -267,7 +267,7 @@ curl -s -X PATCH http://127.0.0.1:8787/admin/api/credentials/{id} \
 | `key_id` | The `kid` in the JWT header and in the JWK. Generated with the key. |
 | `issuer` | The `iss` claim. It must equal the issuer URL registered in the Claude Console character for character. |
 | `subject` | The `sub` claim the rule matches. Default `gproxy`. |
-| `audience` | Optional `aud` claim, sent only when set. |
+| `audience` | The `aud` claim, always sent. Defaults to `https://api.anthropic.com`; Anthropic refuses an identity token without one. |
 | `federation_rule_id` | `fdrl_...`, required for an exchange. |
 | `organization_id` | The organization's UUID, required for an exchange. |
 | `service_account_id` | Optional `svac_...`. |
