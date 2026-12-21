@@ -40,7 +40,7 @@ description: "CLI 配置来源、环境变量、主密钥、首次初始化与�
 | `GPROXY_MASTER_KEY` | `--master-key` | — | 32 字节密钥，64 位十六进制或 base64。不设置则明文存放密钥 |
 | `GPROXY_MASTER_KEY_NEXT` | `--master-key-next` | — | 轮换的目标密钥 |
 | `GPROXY_MASTER_KEY_ROTATE` | `--master-key-rotate` | `false` | 启动时执行轮换 |
-| `GPROXY_PUBLIC_BASE_URL` | `--public-base-url` | — | 对外访问的 origin，用于生成发布链接和 OAuth issuer 标识 |
+| `GPROXY_PUBLIC_BASE_URL` | `--public-base-url` | — | 对外访问的 origin，用于生成发布链接、OAuth issuer 标识和联合身份颁发者 URL。控制台**设置 → 网络**里的**公开访问地址**把同一个值存入数据库，无需重启即可生效；数据库里有值时以它为准 |
 | `GPROXY_CORS_ORIGINS` | `--cors-origin` | — | 允许的浏览器 origin，逗号分隔；为空表示仅允许同源 |
 | `GPROXY_TRUSTED_PROXIES` | `--trusted-proxy` | — | 可信代理地址，逗号分隔，只采信这些对端的 `x-forwarded-*`；为空表示不信任任何代理 |
 | `GPROXY_FILE_STORAGE_DIR` | `--file-storage-dir` | — | 发布内容与词表的本地目录；不设置则两者都不可用 |

@@ -189,7 +189,8 @@ service-account key, for example), return `Some(0)` from
 If the channel generates part of the secret itself (a signing key, an
 identifier), override `complete_credential`. The host calls it before
 validation on every create and on every edit of the secret, with the stored
-secret on an edit, and stores the secret it returns. Public facts it returns
+secret on an edit and the instance's public base URL when one is set, and
+stores the secret it returns. Public facts it returns
 are written into the credential's metadata key by key. It is synchronous and
 makes no network call. `claudeapi` uses it for the `federation` credential
 type.

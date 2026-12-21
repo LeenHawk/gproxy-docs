@@ -101,14 +101,34 @@ curl -s -X POST http://127.0.0.1:8787/admin/api/providers \
 
 `claudeapi` 支援第二種憑證類型 `federation`。它不使用 API Key，而是透過 Anthropic 的 [Workload Identity Federation](https://platform.claude.com/docs/en/manage-claude/workload-identity-federation)（工作負載身分聯合）以服務帳號的身分驗證。組織不能使用長期 API Key 時使用它。例如，擁有 Cyber Verification Program Defense Access 的工作區在 2027 年 2 月 28 日之前只能使用七天內到期的 API Key，此後不能再使用 API Key。
 
-這裡由 GPROXY 自己擔任身分提供者。每個憑證儲存一把 P-256 私鑰，GPROXY 用它簽發 JWT，在 `/v1/oauth/token` 把 JWT 換成短期存取權杖，再以 `Authorization: Bearer` 傳送該權杖。簽發者在 Claude Console 中以 JWKS 來源 `inline` 登記：公鑰只需貼上一次，Anthropic 不會連線到 GPROXY。不需要公開網址，也不需要雲端廠商的身分服務。
+這裡由 GPROXY 自己擔任身分提供者。每個憑證儲存一把 P-256 私鑰，GPROXY 用它簽發 JWT，在 `/v1/oauth/token` 把 JWT 換成短期存取權杖，再以 `Authorization: Bearer` 傳送該權杖。不需要雲端廠商的身分服務。
+
+#### 兩種登記方式
+
+Anthropic 需要知道憑證的公鑰。簽發者在 Claude Console 中有兩種登記方式，用哪一種取決於憑證的簽發者 URL。
+
+| | OIDC discovery | inline |
+| --- | --- | --- |
+| 簽發者 URL | `{公開存取位址}/federation/<id>`，由 GPROXY 提供 | 任意字串，例如 `https://gproxy.invalid/<id>`；不會被存取 |
+| 公鑰 | Anthropic 從 GPROXY 取得 | 貼到 Claude Console |
+| 前提 | 已設定公開存取位址，且 GPROXY 能從公網透過 HTTPS 的 443 連接埠存取 | 無 |
+| 更換金鑰 | Claude Console 裡不用變更 | 需要重新貼上公鑰 |
+
+使用 discovery 時，把實例的公開存取位址設為它的公網 HTTPS 位址：設定 `GPROXY_PUBLIC_BASE_URL`，或在控制台的**設定 → 網路**裡填寫**公開存取位址**（見[設定](/zh-tw/reference/configuration)）。Anthropic 要求 `https`、443 連接埠和公網網域名稱。GPROXY 為每個這樣的憑證提供兩個無需驗證的路徑，前面的反向代理必須放行：
+
+```text
+GET /federation/<id>/.well-known/openid-configuration
+GET /federation/<id>/.well-known/jwks.json
+```
+
+它們只回傳簽發者 URL 和公鑰。`<id>` 不存在時回傳 404。沒有設定公開存取位址時建立的憑證得到的是 inline 方式的簽發者，並且之後保持不變；要改用 discovery，把它的**簽發者 URL**改為 `{公開存取位址}/federation/<id>`（id 自訂），再到 Claude Console 登記這個簽發者。
 
 #### 建立憑證
 
-1. 在供應商的**憑證**頁建立類型為**工作負載身分聯合 (WIF)** 的憑證，各欄位留空。GPROXY 會產生金鑰對和金鑰 ID、形如 `https://gproxy.invalid/<隨機字串>` 的簽發者 URL，以及主體 `gproxy`。要使用自己的值，可填寫**簽發者 URL**、**主體**、**受眾**，或貼上 PKCS#8 PEM 格式的 P-256 私鑰。
-2. 開啟該憑證。**需要登記到 Claude Console 的值**一欄列出簽發者 URL、JWK 格式的公鑰、主體，以及已設定的受眾，每項都有複製按鈕。這裡不顯示私鑰。
+1. 在供應商的**憑證**頁建立類型為**工作負載身分聯合 (WIF)** 的憑證，各欄位留空。GPROXY 會產生金鑰對和金鑰 ID、主體 `gproxy` 和簽發者 URL：已設定公開存取位址時為 `{公開存取位址}/federation/<隨機字串>`，否則為 `https://gproxy.invalid/<隨機字串>`。要使用自己的值，可填寫**簽發者 URL**、**主體**、**受眾**，或貼上 PKCS#8 PEM 格式的 P-256 私鑰。
+2. 開啟該憑證。**需要登記到 Claude Console 的值**一欄說明適用哪種方式，並列出簽發者 URL、主體，以及已設定的受眾，每項都有複製按鈕。discovery 方式下還顯示探索文件的 URL；inline 登記用的公鑰以 JSON 陣列列出。這裡不顯示私鑰。
 
-透過管理 API 建立也一樣。這些值在回應的 `metadata.federation` 裡，之後每次讀取該憑證也會回傳：
+透過管理 API 建立也一樣。這些值在回應的 `metadata.federation` 裡，之後每次讀取該憑證也會回傳；GPROXY 為該簽發者提供探索文件時有 `discovery_url`，公鑰在 `jwks` 裡：
 
 ```sh
 curl -s -X POST http://127.0.0.1:8787/admin/api/credentials \
@@ -121,7 +141,7 @@ curl -s -X POST http://127.0.0.1:8787/admin/api/credentials \
 以下步驟需要 Anthropic 組織的管理員角色，在 Claude Console 的 [Workload identity](https://platform.claude.com/keys/workload-identity) 頁面完成。
 
 1. 建立服務帳號（service account），並把它加為目標工作區的成員。使用 Cyber Verification Program 時，目標工作區是指派了該計畫的工作區，不能是預設工作區。
-2. 建立聯合身分簽發者（federation issuer）。簽發者 URL 填 GPROXY 顯示的值，JWKS 來源選 `inline`，把 JWK 作為 `keys` 陣列的唯一元素貼上。
+2. 建立聯合身分簽發者（federation issuer），簽發者 URL 填 GPROXY 顯示的值。discovery 方式：JWKS 來源選 `discovery`，不用貼上任何內容。inline 方式：JWKS 來源選 `inline`，把 GPROXY 顯示的陣列作為 `keys` 貼上。
 3. 為該簽發者建立聯合規則（federation rule）。主體比對 GPROXY 顯示的主體（未修改時為 `gproxy`）；設定了受眾的話，也要比對受眾。目標選第 1 步的服務帳號，並對它所在的工作區啟用規則。權限範圍選 `workspace:inference`（Messages、token 計數、Models 和 OpenAI 相容聊天介面）或 `workspace:developer`（另含 Files）。權杖有效期最長可設為 86400 秒，實際生效的時長見[續期與失敗](#續期與失敗)。
 4. 回到 GPROXY，編輯該憑證，填寫**聯合規則 ID**（`fdrl_...`）和**組織 ID**（Console 的 Organization 頁面上的 UUID）。規則對多個工作區啟用時，必須填寫**工作區 ID**（`wrkspc_...`）。**服務帳號 ID**（`svac_...`）可不填；填寫時必須是規則指向的服務帳號。
 
@@ -162,9 +182,13 @@ curl -s -X PATCH http://127.0.0.1:8787/admin/api/credentials/{id} \
 
 #### 更換金鑰
 
-`inline` 模式下 Anthropic 不會自動取得公鑰，新金鑰必須手動登記。在 Claude Console 的簽發者包含新公鑰之前，用新金鑰簽發的 JWT 都會被拒絕。修改簽發者 URL、主體或受眾也一樣：要同步修改 Claude Console 裡的簽發者或規則。
+更換金鑰時，編輯憑證並貼上新的 P-256 私鑰。
 
-要不中斷地更換金鑰：新建第二個憑證，**簽發者 URL** 和**主體**填成與舊憑證相同的值；把它的 JWK 加到簽發者的 `keys` 陣列裡，與舊公鑰並存；填好規則 ID 和組織 ID；然後刪除舊憑證，並從簽發者裡移除舊的 JWK。
+discovery 方式下，Claude Console 裡不用做任何變更。Anthropic 會把取得的公鑰快取最多一分鐘，並建議新金鑰至少提前 15 分鐘發布。因此 GPROXY 立即發布新公鑰，但在 15 分鐘內繼續用舊金鑰簽名；這之後的第一次權杖換取開始用新金鑰簽名。舊公鑰再保留發布一小時。憑證詳細資料裡會顯示新金鑰開始使用的時間。
+
+inline 方式下，新金鑰立即用於簽名；在 Claude Console 的簽發者包含新公鑰之前，Anthropic 會拒絕它。要避免中斷：新建第二個憑證，**簽發者 URL** 和**主體**填成與舊憑證相同的值；把它的公鑰加到簽發者的 `keys` 裡，與舊公鑰並存；填好規則 ID 和組織 ID；然後刪除舊憑證，並從簽發者裡移除舊公鑰。
+
+兩種方式下，修改憑證的簽發者 URL、主體或受眾，都要同步修改 Claude Console 裡的簽發者或規則。修改實例的公開存取位址不會改變既有憑證的簽發者 URL；只要舊位址仍能連到 GPROXY，它就繼續回應這些憑證的探索路徑。
 
 ### 接入相容服務
 

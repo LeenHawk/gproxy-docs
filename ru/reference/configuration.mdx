@@ -62,7 +62,7 @@ compose-файле ни на что бы не влиял.
 | `GPROXY_MASTER_KEY` | `--master-key` | — | 32 байта: 64 шестнадцатеричных символа или base64. Если не задан, секреты хранятся открытым текстом |
 | `GPROXY_MASTER_KEY_NEXT` | `--master-key-next` | — | ключ, на который выполняется перешифрование |
 | `GPROXY_MASTER_KEY_ROTATE` | `--master-key-rotate` | `false` | выполнить ротацию при запуске |
-| `GPROXY_PUBLIC_BASE_URL` | `--public-base-url` | — | внешний origin для ссылок публикаций и идентификатора OAuth issuer |
+| `GPROXY_PUBLIC_BASE_URL` | `--public-base-url` | — | внешний origin для ссылок публикаций, идентификатора OAuth issuer и URL издателей федерации. Поле **Публичный адрес** в разделе **Настройки → Сеть** консоли сохраняет то же значение в базе данных, действует без перезапуска и имеет приоритет, пока оно задано |
 | `GPROXY_CORS_ORIGINS` | `--cors-origin` | — | разрешённые origin браузера через запятую; пусто — только тот же origin |
 | `GPROXY_TRUSTED_PROXIES` | `--trusted-proxy` | — | адреса через запятую, чьим заголовкам `x-forwarded-*` можно верить; пусто — не доверять никому |
 | `GPROXY_FILE_STORAGE_DIR` | `--file-storage-dir` | — | локальный каталог для публикуемых тел и словарей; если не задан, обе функции отключены |

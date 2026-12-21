@@ -58,7 +58,7 @@ supported by your binary together with the variable that sets the same value.
 | `GPROXY_MASTER_KEY` | `--master-key` | — | 32 bytes as 64 hex characters or base64. Unset stores secrets in plaintext |
 | `GPROXY_MASTER_KEY_NEXT` | `--master-key-next` | — | the key to re-seal to |
 | `GPROXY_MASTER_KEY_ROTATE` | `--master-key-rotate` | `false` | perform the rotation at startup |
-| `GPROXY_PUBLIC_BASE_URL` | `--public-base-url` | — | external origin, for publication links and the OAuth issuer identifier |
+| `GPROXY_PUBLIC_BASE_URL` | `--public-base-url` | — | external origin, for publication links, the OAuth issuer identifier and federation issuer URLs. **Public base URL** under **Settings → Network** in the console sets the same value in the database, takes effect without a restart, and wins over this one while it is set |
 | `GPROXY_CORS_ORIGINS` | `--cors-origin` | — | comma-separated browser origins; empty means same-origin only |
 | `GPROXY_TRUSTED_PROXIES` | `--trusted-proxy` | — | comma-separated peers whose `x-forwarded-*` headers are believed; empty trusts nothing |
 | `GPROXY_FILE_STORAGE_DIR` | `--file-storage-dir` | — | local directory for published bodies and vocabularies; unset disables both |

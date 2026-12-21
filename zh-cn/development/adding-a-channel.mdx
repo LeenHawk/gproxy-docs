@@ -106,7 +106,7 @@ impl BaseChannel for Acme {
 
 运维已有的密钥走普通的凭证新增和更新接口，用 `validate_credential_secret` 校验格式（它和 `initial_credential_expiry` 都是 `UpstreamKind` 的方法）。如果材料在首次使用前需要联网换取（例如尚未换取令牌的服务账号密钥），由 `initial_credential_expiry` 返回 `Some(0)`，并通过 `CredentialRefresh` 实现换取过程。
 
-如果通道要自己生成 secret 的一部分（签名密钥、标识符），重写 `complete_credential`。宿主在每次新增凭证和每次修改 secret 时先调用它再做校验，修改时会同时传入已保存的 secret，并保存它返回的 secret。它返回的公开信息会按键写入凭证的 metadata。该方法是同步的，不发起网络请求。`claudeapi` 用它实现 `federation` 凭证类型。
+如果通道要自己生成 secret 的一部分（签名密钥、标识符），重写 `complete_credential`。宿主在每次新增凭证和每次修改 secret 时先调用它再做校验，修改时会同时传入已保存的 secret，另外传入实例的公开访问地址（如已设置），并保存它返回的 secret。它返回的公开信息会按键写入凭证的 metadata。该方法是同步的，不发起网络请求。`claudeapi` 用它实现 `federation` 凭证类型。
 
 刷新返回完整替换的密钥和过期时间，以及可选的公开 metadata（`None` 表示保留原值）。宿主用同一个版本 CAS 一起保存这三项。密钥不得放进 metadata。
 

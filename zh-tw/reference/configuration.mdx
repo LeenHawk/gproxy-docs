@@ -40,7 +40,7 @@ description: "CLI 設定來源、環境變數、主金鑰、首次初始化與�
 | `GPROXY_MASTER_KEY` | `--master-key` | — | 32 位元組金鑰，64 位十六進位或 base64。不設定則明文存放金鑰 |
 | `GPROXY_MASTER_KEY_NEXT` | `--master-key-next` | — | 輪換的目標金鑰 |
 | `GPROXY_MASTER_KEY_ROTATE` | `--master-key-rotate` | `false` | 啟動時執行輪換 |
-| `GPROXY_PUBLIC_BASE_URL` | `--public-base-url` | — | 對外存取的 origin，用於產生發布連結和 OAuth issuer 識別碼 |
+| `GPROXY_PUBLIC_BASE_URL` | `--public-base-url` | — | 對外存取的 origin，用於產生發布連結、OAuth issuer 識別碼和聯合身分簽發者 URL。控制台**設定 → 網路**裡的**公開存取位址**把同一個值存入資料庫，無需重新啟動即可生效；資料庫裡有值時以它為準 |
 | `GPROXY_CORS_ORIGINS` | `--cors-origin` | — | 允許的瀏覽器 origin，逗號分隔；為空表示僅允許同源 |
 | `GPROXY_TRUSTED_PROXIES` | `--trusted-proxy` | — | 可信代理位址，逗號分隔，只採信這些對端的 `x-forwarded-*`；為空表示不信任任何代理 |
 | `GPROXY_FILE_STORAGE_DIR` | `--file-storage-dir` | — | 發布內容與詞表的本機目錄；不設定則兩者都不可用 |

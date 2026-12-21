@@ -161,24 +161,57 @@ that date.
 GPROXY is its own identity provider for this. Each credential holds a P-256
 private key. GPROXY signs a JWT with it, exchanges the JWT at
 `/v1/oauth/token` for a short-lived access token, and sends that token as
-`Authorization: Bearer`. The issuer is registered in the Claude Console with
-the JWKS source `inline`: the public key is pasted once, and Anthropic never
-connects to GPROXY. No public URL and no cloud identity provider are needed.
+`Authorization: Bearer`. No cloud identity provider is needed.
+
+#### Registration modes
+
+Anthropic has to know the credential's public key. The issuer is registered in
+the Claude Console in one of two ways, and the credential's issuer URL decides
+which one applies.
+
+| | OIDC discovery | Inline |
+| --- | --- | --- |
+| Issuer URL | `{public base URL}/federation/<id>`, served by GPROXY | any string, for example `https://gproxy.invalid/<id>`; never fetched |
+| Public key | Anthropic fetches it from GPROXY | pasted into the Claude Console |
+| Needs | the public base URL set, and GPROXY reachable from the internet over HTTPS on port 443 | nothing |
+| Replacing the key | nothing to change in the Claude Console | the new key is pasted again |
+
+For discovery, set the instance's public base URL to its public HTTPS origin:
+`GPROXY_PUBLIC_BASE_URL`, or **Public base URL** under **Settings → Network**
+in the console (see [Configuration](/reference/configuration)). Anthropic
+requires an `https` URL on port 443 with a public DNS hostname. GPROXY answers
+two unauthenticated paths for each such credential, and a reverse proxy in
+front of it must pass them through:
+
+```text
+GET /federation/<id>/.well-known/openid-configuration
+GET /federation/<id>/.well-known/jwks.json
+```
+
+They return the issuer URL and the public keys only. An unknown `<id>` is
+answered 404. A credential created while no public base URL is set gets an
+inline issuer and keeps it; to move it to discovery, set its **Issuer URL** to
+`{public base URL}/federation/<id>` with an id of your choice and register
+that issuer in the Claude Console.
 
 #### Creating the credential
 
 1. In the provider's **Credentials** tab, create a credential of the type
    **Workload Identity Federation** and leave the fields empty. GPROXY
-   generates the key pair and a key ID, an issuer URL of the form
-   `https://gproxy.invalid/<random>` and the subject `gproxy`. To use your own
-   values, fill in **Issuer URL**, **Subject** or **Audience**, or paste a
-   P-256 private key in PKCS#8 PEM.
-2. Open the credential. **Values to register in the Claude Console** lists the
-   issuer URL, the public key as a JWK, the subject and, if one is set, the
-   audience, each with a copy button. The private key is not shown there.
+   generates the key pair and a key ID, the subject `gproxy` and an issuer
+   URL: `{public base URL}/federation/<random>` when a public base URL is set,
+   otherwise `https://gproxy.invalid/<random>`. To use your own values, fill
+   in **Issuer URL**, **Subject** or **Audience**, or paste a P-256 private
+   key in PKCS#8 PEM.
+2. Open the credential. **Values to register in the Claude Console** says
+   which mode applies and lists the issuer URL, the subject and, if one is
+   set, the audience, each with a copy button. For discovery it also shows the
+   discovery document's URL; the public keys for an inline registration are
+   listed as a JSON array. The private key is not shown there.
 
 The same through the admin API. The values are in `metadata.federation` of the
-response and of every later read of the credential:
+response and of every later read of the credential; `discovery_url` is present
+when GPROXY serves the issuer, and `jwks` holds the public keys:
 
 ```sh
 curl -s -X POST http://127.0.0.1:8787/admin/api/credentials \
@@ -195,9 +228,10 @@ page of the Claude Console.
 1. Create a service account and add it as a member of the workspace the
    requests should run in. For the Cyber Verification Program this is the
    workspace the program is assigned to, which cannot be the default workspace.
-2. Create a federation issuer. Set the issuer URL to the one GPROXY shows,
-   select the JWKS source `inline`, and paste the JWK as the one element of the
-   `keys` array.
+2. Create a federation issuer with the issuer URL GPROXY shows. For
+   discovery, select the JWKS source `discovery` and paste nothing. For an
+   inline issuer, select the JWKS source `inline` and paste the array GPROXY
+   shows as the `keys`.
 3. Create a federation rule for that issuer. Match the subject GPROXY shows
    (`gproxy` unless you changed it) and, if you set one, the audience. Target
    the service account from step 1 and enable the rule for its workspace.
@@ -269,16 +303,28 @@ curl -s -X PATCH http://127.0.0.1:8787/admin/api/credentials/{id} \
 
 #### Replacing the key
 
-In `inline` mode Anthropic does not fetch keys, so a new key has to be
-registered by hand. Until the issuer in the Claude Console contains the new
-public key, exchanges signed with it are refused. The same applies to changing
-the issuer URL, the subject or the audience: update the issuer or the rule in
-the Claude Console to match.
+To replace the key, edit the credential and paste a new P-256 private key.
 
-To replace a key without an interruption, create a second credential with the
-same **Issuer URL** and **Subject**, add its JWK to the issuer's `keys` array
-next to the old one, fill in the rule ID and the organization ID, and then
-delete the old credential and remove its JWK from the issuer.
+With discovery nothing changes in the Claude Console. Anthropic caches the
+keys it fetched for up to a minute and advises publishing a new key at least
+15 minutes before it is used. GPROXY therefore publishes the new public key at
+once and keeps signing with the old key for 15 minutes; the first token
+exchange after that signs with the new key. The old public key stays
+published for another hour. The credential's details show when the new key
+takes over.
+
+With an inline issuer the new key signs at once, and Anthropic refuses it
+until the issuer in the Claude Console contains the new public key. To avoid
+the interruption, create a second credential with the same **Issuer URL** and
+**Subject**, add its public key to the issuer's `keys` next to the old one,
+fill in the rule ID and the organization ID, and then delete the old
+credential and remove its key from the issuer.
+
+In both modes, changing the issuer URL, the subject or the audience of a
+credential means updating the issuer or the rule in the Claude Console to
+match. Changing the instance's public base URL does not change the issuer URL
+of existing credentials. GPROXY keeps answering their discovery paths as long
+as the old address still reaches it.
 
 ### Compatible vendors
 
