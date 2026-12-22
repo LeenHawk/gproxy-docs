@@ -57,7 +57,7 @@ impl BaseChannel for Acme {
   → ChannelBinding::new(&channel, provider, credential, client)
   → binding.send(OperationKey, WireRequest<HttpBody>)
     binding.connect(OperationKey, WireRequest<()>)
-  → BaseChannel 上那个具名操作方法
+  → BaseChannel 上那個具名操作方法
   → 預設：prepare + client.send  /  prepare_connect + client.connect
     或渠道自己經同一個 client 的多次呼叫流程
 ```
