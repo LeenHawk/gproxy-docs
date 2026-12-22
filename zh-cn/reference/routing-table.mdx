@@ -252,7 +252,7 @@ POST   /admin/api/{family}/batch     批量
 
 其他管理端点：
 
-- 实例：`settings`、`export`、`import`、`connectivity/test`、`audit`、`session`、`sessions`、`context`，以及 `update`（宿主支持自更新时）。
+- 实例：`settings`、`export`、`import`、`connectivity/test`、`audit`、`session`、`sessions`、`context`，以及 `update`（宿主支持自更新时）和 `restart`（宿主支持自行重启时）。
 - 凭证：`credentials/{id}/…` 下的 `reveal`、`status`、`refresh`、`quota`、`quota-probe`、`quota-reset`、`quota-reset-credits`、`quota-diagnostics`、`quota-observations`、`health-reset`、`limits`、`models/discover` 和 `models/test`；`credentials/owners`、`credentials/providers`；以及 `credential-login/…` 下的授权码和设备码登录流程。
 - 模型与路由：`models/discover`、`models/discover/apply`、`models/test`、`model-names`、`operation-keys`、`providers/{id}/routing`、`providers/{id}/routing-defaults/reset`、`providers/{id}/default-rule-set`。
 - 规则：`rule-sets/{id}/rules`、`rule-sets/{id}/rule-presets/{preset}`、`rule-presets`。
