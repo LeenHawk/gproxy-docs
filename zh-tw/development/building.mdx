@@ -96,7 +96,7 @@ cargo build --locked --release -p gproxy --bin gproxy \
 | macOS | x86_64、aarch64 | `gproxy-headless-macos-<arch>.zip` |
 | Android（Termux） | x86_64、aarch64 | `gproxy-headless-android-<arch>.zip`、`gproxy-headless-android-<arch>.deb` |
 
-從 [Releases](https://github.com/LeenHawk/gproxy/releases) 下載：開發通道選 `nightly`，beta 選 `staging`，穩定版選對應版本。無前端安裝的自更新會選擇對應的無前端包。
+從 [Releases](https://github.com/LeenHawk/gproxy/releases) 下載：開發通道選 `nightly`，beta 選 `staging`，穩定版選對應版本。無前端安裝的自更新會選擇對應的無前端包。桌面應用程式在控制台的更新頁自更新：便攜 ZIP 替換可執行檔，macOS 替換整個 `.app`，DEB 和 Alpine APK 透過 `pkexec` 交給系統套件管理器安裝，MSIX 交給 Windows 部署。安裝後應用程式自動重新啟動。
 
 在 Android 的 Termux 中安裝並啟動：
 
