@@ -362,7 +362,7 @@
           "paidUsage": false,
           "quotaQuery": true,
           "quotaReset": false,
-          "refresh": false,
+          "refresh": true,
           "services": false,
           "websocket": false
         },
@@ -432,7 +432,8 @@
           }
         ],
         "credentialKinds": [
-          "api_key"
+          "api_key",
+          "federation"
         ],
         "displayName": "Claude API (Anthropic)",
         "id": "claudeapi",

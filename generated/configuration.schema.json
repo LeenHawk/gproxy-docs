@@ -84,7 +84,7 @@
       "minimum": 0
     },
     "public_base_url": {
-      "description": "Absolute external origin, e.g. `https://gproxy.example.com`. Used to\nmint publication URLs and the OAuth issuer identifier when the request\nitself cannot be trusted to name the instance.",
+      "description": "Absolute external origin, e.g. `https://gproxy.example.com`. Used to\nmint publication URLs and the OAuth issuer identifier when the request\nitself cannot be trusted to name the instance. The settings row's\n`public_base_url` overrides it when set; read the value in effect\nthrough [`App::public_base_url`](crate::App::public_base_url).",
       "type": [
         "string",
         "null"

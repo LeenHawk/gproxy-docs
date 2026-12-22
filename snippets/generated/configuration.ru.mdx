@@ -16,7 +16,7 @@
 | `master_key` | `MasterKeyConfig` | Нет | `{"key":{"kind":"none"},"next":{"kind":"none"},"rotate":false}` |  |
 | `oauth` | `OAuthIssuerConfig` | Нет | `{"access_ttl_secs":3600,"cli_client_ids":[],"code_ttl_secs":300,"device_ttl_secs":900,"refresh_ttl_secs":2592000}` |  |
 | `port` | `integer` | Нет | `8787` |  |
-| `public_base_url` | `string \| null` | Нет | `null` | Absolute external origin, e.g. `https://gproxy.example.com`. Used to mint publication URLs and the OAuth issuer identifier when the request itself cannot be trusted to name the instance. |
+| `public_base_url` | `string \| null` | Нет | `null` | Absolute external origin, e.g. `https://gproxy.example.com`. Used to mint publication URLs and the OAuth issuer identifier when the request itself cannot be trusted to name the instance. The settings row's `public_base_url` overrides it when set; read the value in effect through `App::public_base_url`. |
 | `session_ttl_secs` | `integer` | Нет | `2592000` |  |
 | `store` | `StoreBackendConfig` | Нет | `{"kind":"sqlite","path":"gproxy.db"}` |  |
 | `trusted_proxies` | `Array<string>` | Нет | `[]` | Peers whose `x-forwarded-for` / `x-forwarded-proto` are believed. Empty means the socket address is the client address, which is the safe default: a spoofed client IP is a spoofed rate-limit bucket. |
@@ -281,7 +281,7 @@ Any SeaORM connection string (`postgres://`, `mysql://`, `sqlite://`).
       "minimum": 0
     },
     "public_base_url": {
-      "description": "Absolute external origin, e.g. `https://gproxy.example.com`. Used to\nmint publication URLs and the OAuth issuer identifier when the request\nitself cannot be trusted to name the instance.",
+      "description": "Absolute external origin, e.g. `https://gproxy.example.com`. Used to\nmint publication URLs and the OAuth issuer identifier when the request\nitself cannot be trusted to name the instance. The settings row's\n`public_base_url` overrides it when set; read the value in effect\nthrough [`App::public_base_url`](crate::App::public_base_url).",
       "type": [
         "string",
         "null"

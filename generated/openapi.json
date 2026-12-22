@@ -17437,6 +17437,14 @@
             "description": "Absent in an export from a build without it, which reads as off.",
             "type": "boolean"
           },
+          "bootPublicBaseUrl": {
+            "default": null,
+            "description": "Read-only: what the boot configuration (`GPROXY_PUBLIC_BASE_URL` or\n`--public-base-url`) names. It applies while `public_base_url` is\nunset. Not part of a configuration import.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "capturePayloadMaxMb": {
             "default": 2048,
             "format": "int64",
@@ -17554,6 +17562,14 @@
           },
           "proxy": {
             "default": null
+          },
+          "publicBaseUrl": {
+            "default": null,
+            "description": "The origin this instance is reached at from outside, as set here.\nAbsent in an export from a build without it, which reads as unset.",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "quotaObservationRetentionDays": {
             "default": 90,
@@ -17813,6 +17829,14 @@
           },
           "proxy": {
             "default": null
+          },
+          "publicBaseUrl": {
+            "default": null,
+            "description": "`null` or an empty string clears it, leaving the boot configuration's\nvalue in effect.",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "quotaObservationRetentionDays": {
             "default": null,
@@ -19112,6 +19136,13 @@
           "name"
         ],
         "type": "object"
+      },
+      "Input_ListOrder": {
+        "enum": [
+          "asc",
+          "desc"
+        ],
+        "type": "string"
       },
       "Input_LiveActivityEnd": {
         "additionalProperties": true,
@@ -34299,12 +34330,21 @@
         "type": "object"
       },
       "Input_ThinkingDisplay": {
-        "enum": [
-          "summarized",
-          "omitted",
-          "updates"
-        ],
-        "type": "string"
+        "oneOf": [
+          {
+            "enum": [
+              "summarized",
+              "omitted",
+              "updates"
+            ],
+            "type": "string"
+          },
+          {
+            "const": "titles",
+            "description": "`thinking-display-titles-2026-12-01` beta.",
+            "type": "string"
+          }
+        ]
       },
       "Input_ThinkingEnabled": {
         "additionalProperties": true,
@@ -53494,6 +53534,14 @@
             "description": "Absent in an export from a build without it, which reads as off.",
             "type": "boolean"
           },
+          "bootPublicBaseUrl": {
+            "default": null,
+            "description": "Read-only: what the boot configuration (`GPROXY_PUBLIC_BASE_URL` or\n`--public-base-url`) names. It applies while `public_base_url` is\nunset. Not part of a configuration import.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "capturePayloadMaxMb": {
             "default": 2048,
             "format": "int64",
@@ -53612,6 +53660,14 @@
           "proxy": {
             "default": null
           },
+          "publicBaseUrl": {
+            "default": null,
+            "description": "The origin this instance is reached at from outside, as set here.\nAbsent in an export from a build without it, which reads as unset.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "quotaObservationRetentionDays": {
             "default": 90,
             "description": "Days of upstream quota observations to keep; None keeps them all.\nCycles are never pruned. Absent in an older export, which reads as\nthe 90-day default.",
@@ -53681,6 +53737,8 @@
           "oauthClientAllowlist",
           "connectionProfileId",
           "proxy",
+          "publicBaseUrl",
+          "bootPublicBaseUrl",
           "corsOrigins",
           "trustedProxies",
           "alwaysSecureCookie",
@@ -55235,6 +55293,25 @@
               "$ref": "#/components/schemas/Output_Model"
             },
             "type": "array"
+          },
+          "first_id": {
+            "description": "`first_id`, `last_id` and `has_more` are only present on a paged list.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "has_more": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "last_id": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "models": {
             "items": {
@@ -74048,6 +74125,18 @@
         ],
         "type": "string"
       },
+      "Output_RestartMode": {
+        "description": "How this host restarts, or is about to.",
+        "properties": {
+          "restart": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "restart"
+        ],
+        "type": "object"
+      },
       "Output_RetrievalMetadata": {
         "additionalProperties": true,
         "properties": {
@@ -75999,17 +76088,26 @@
         "type": "string"
       },
       "Output_StopReason": {
-        "enum": [
-          "end_turn",
-          "max_tokens",
-          "stop_sequence",
-          "tool_use",
-          "pause_turn",
-          "compaction",
-          "refusal",
-          "model_context_window_exceeded"
-        ],
-        "type": "string"
+        "oneOf": [
+          {
+            "enum": [
+              "end_turn",
+              "max_tokens",
+              "stop_sequence",
+              "tool_use",
+              "pause_turn",
+              "compaction",
+              "refusal",
+              "model_context_window_exceeded"
+            ],
+            "type": "string"
+          },
+          {
+            "const": "schema_enforcement_failed",
+            "description": "Models later than Claude 5.5: the output never matched the schema of\nthe output format or of a strict tool.",
+            "type": "string"
+          }
+        ]
       },
       "Output_StreamChoice": {
         "additionalProperties": true,
@@ -97678,6 +97776,118 @@
         "x-gproxy-section": "rate-limits"
       }
     },
+    "/admin/api/restart": {
+      "get": {
+        "parameters": [
+          {
+            "description": "Administrative scope selected by the caller.",
+            "in": "header",
+            "name": "x-gproxy-admin-scope",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Output_RestartMode"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Output_Envelope"
+                }
+              }
+            },
+            "description": "Gateway error"
+          }
+        },
+        "security": [
+          {
+            "consoleSession": []
+          },
+          {
+            "bearer": []
+          },
+          {
+            "anthropicKey": []
+          },
+          {
+            "googleKey": []
+          }
+        ],
+        "summary": "GET /admin/api/restart",
+        "tags": [
+          "Management"
+        ],
+        "x-gproxy-section": "restart",
+        "x-runtime-condition": "Host with a restart service configured"
+      },
+      "post": {
+        "parameters": [
+          {
+            "description": "Administrative scope selected by the caller.",
+            "in": "header",
+            "name": "x-gproxy-admin-scope",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Output_RestartMode"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Output_Envelope"
+                }
+              }
+            },
+            "description": "Gateway error"
+          }
+        },
+        "security": [
+          {
+            "consoleSession": []
+          },
+          {
+            "bearer": []
+          },
+          {
+            "anthropicKey": []
+          },
+          {
+            "googleKey": []
+          }
+        ],
+        "summary": "POST /admin/api/restart",
+        "tags": [
+          "Management"
+        ],
+        "x-gproxy-section": "restart",
+        "x-runtime-condition": "Host with a restart service configured"
+      }
+    },
     "/admin/api/route-members": {
       "get": {
         "parameters": [
@@ -109270,6 +109480,61 @@
         "description": "Available at the instance root or under a provider/namespace prefix. Shared paths select the wire dialect from client headers; without dialect evidence, the first listed route wins.",
         "parameters": [
           {
+            "description": "The previous page's `last_id`.",
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "schema": {
+              "description": "The previous page's `last_id`.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "description": "1 through 10000; the upstream default is 10000.",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "description": "1 through 10000; the upstream default is 10000.",
+                  "format": "int64",
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                {
+                  "format": "int64",
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "description": "By creation time; the upstream default is `desc`.",
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Input_ListOrder"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "By creation time; the upstream default is `desc`."
+            }
+          },
+          {
             "description": "",
             "in": "query",
             "name": "after_id",
@@ -109305,19 +109570,6 @@
               },
               "type": [
                 "array",
-                "null"
-              ]
-            }
-          },
-          {
-            "description": "",
-            "in": "query",
-            "name": "limit",
-            "required": false,
-            "schema": {
-              "format": "int64",
-              "type": [
-                "integer",
                 "null"
               ]
             }
