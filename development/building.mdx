@@ -147,6 +147,11 @@ console build:
 Download them from [Releases](https://github.com/LeenHawk/gproxy/releases):
 `nightly` for the dev channel, `staging` for beta, or a stable version.
 Self-update on a headless install picks the matching headless package.
+The desktop application updates itself from the console's update page: a
+portable ZIP replaces the executable, macOS replaces the whole `.app`, DEB and
+Alpine APK packages are handed to the system package manager through `pkexec`,
+and MSIX packages are handed to Windows deployment. The application restarts
+automatically after the install.
 
 On Android, inside Termux, install the package and start the server:
 
