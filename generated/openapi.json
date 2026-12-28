@@ -59487,6 +59487,16 @@
               }
             ]
           },
+          "persistent_cost_budget": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Output_PersistentCostBudget"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "persistent_instructions": {
             "type": [
               "string",
@@ -59726,6 +59736,15 @@
           },
           "guidance_message": {
             "type": "string"
+          },
+          "history_notes_api_version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "history_notes_tools_in_code_mode": {
+            "type": "boolean"
           },
           "reminder_message_template": {
             "type": "string"
@@ -62762,6 +62781,39 @@
             ]
           }
         },
+        "type": "object"
+      },
+      "Output_PersistentCostBudget": {
+        "additionalProperties": true,
+        "description": "Cost budget for one root Persistent turn, in place of a deadline\n(`openai_models.rs` `PersistentCostBudget`).",
+        "properties": {
+          "cost_per_decode_token": {
+            "type": "number"
+          },
+          "cost_per_prefill_token": {
+            "type": "number"
+          },
+          "cost_per_second": {
+            "type": "number"
+          },
+          "initial_budget": {
+            "type": "number"
+          },
+          "refresh_interval_seconds": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "initial_budget",
+          "cost_per_second",
+          "cost_per_prefill_token",
+          "cost_per_decode_token"
+        ],
         "type": "object"
       },
       "Output_PersistentTurnBudget": {
@@ -81968,7 +82020,7 @@
   "info": {
     "description": "Forwarding, management, portal and OAuth APIs generated from Rust types. Input and output schemas preserve their respective Serde contracts. Streaming events and WebSocket messages are documented alongside HTTP payloads.",
     "title": "GPROXY HTTP API",
-    "version": "4.4.0"
+    "version": "4.4.1"
   },
   "openapi": "3.1.0",
   "paths": {

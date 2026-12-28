@@ -88,7 +88,7 @@
             "description": "Google OAuth authorization endpoint for the browser step.",
             "kind": "string",
             "name": "authorize_url",
-            "placeholder": "https://accounts.google.com/o/oauth2/v2/auth",
+            "placeholder": "https://accounts.google.com/o/oauth2/auth",
             "required": false
           },
           {
@@ -106,7 +106,7 @@
             "required": false
           },
           {
-            "description": "Hub agent to present as: custom_agent (default; the client's system prompt in <System Prompt> tags, no Antigravity identity) or antigravity (the built-in agent with Antigravity's identity block). User turns get <USER_REQUEST> tags either way.",
+            "description": "CLI agent to present as: custom_agent (default; the client's system prompt in <System Prompt> tags, no Antigravity identity) or antigravity (the built-in agent with Antigravity's identity block). User turns get <USER_REQUEST> tags either way.",
             "kind": "string",
             "name": "agent_kind",
             "placeholder": null,
@@ -1798,6 +1798,15 @@
           "idempotent": false,
           "method": "POST",
           "path": "/backend-api/analytics/codex/turn-costs",
+          "transport": "http"
+        },
+        {
+          "class": {
+            "class": "restricted"
+          },
+          "idempotent": false,
+          "method": "POST",
+          "path": "/backend-api/wham/feedback/share",
           "transport": "http"
         },
         {
@@ -4933,5 +4942,5 @@
       "required": false
     }
   ],
-  "version": "4.4.0"
+  "version": "4.4.1"
 }
