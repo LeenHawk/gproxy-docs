@@ -861,12 +861,13 @@ with a reason.
 
 ## Connection profiles
 
-A connection profile is the outbound stack a call uses: the proxy, and the TLS
-and HTTP/2 identity it presents. The profile is chosen from the credential
-first, then the provider, then the channel's own default, then the instance
-default.
+The gateway checks the credential, provider and instance settings in that
+order for a connection profile. The first selection replaces the channel
+default in full. Without a selection, six CLI channels use the transports
+below. Proxy selection is independent.
 
-The identity presets can be stored as a profile's `emulation`:
+Copy both `backend` and `emulation` from a preset. The console selects the
+matching backend automatically.
 
 ```sh
 curl -s http://127.0.0.1:8787/admin/api/tls-presets -H "Authorization: Bearer $GPROXY_KEY"
@@ -883,9 +884,11 @@ The list also contains one `wreq:{profile}` preset for each browser and HTTP
 client profile the emulation library ships (Chrome, Edge, Firefox, Safari,
 Opera, OkHttp).
 
-Only the `wreq` transport presents an emulated identity. A channel that
-impersonates a CLI supplies its own default profile; an explicit profile on
-the credential or the provider still takes precedence.
+Claude Code, Antigravity and Gemini CLI use wreq. Kiro and Copilot use
+reqwest with rustls. Codex uses reqwest_native for HTTP and rustls for
+WebSockets. The handshake can vary with the OS and TLS library version.
+Existing saved profiles keep their settings. On WebAssembly the host
+controls TLS.
 
 ## Testing a provider
 

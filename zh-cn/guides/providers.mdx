@@ -478,9 +478,9 @@ curl -s http://127.0.0.1:8787/admin/api/credentials/{id}/limits -H "Authorizatio
 
 ## 连接配置
 
-连接配置是一次调用使用的出站栈：代理，以及对外呈现的 TLS 和 HTTP/2 指纹。选择顺序依次是凭证、供应商、渠道自己的默认值，最后是实例默认值。
+网关依次查找凭证、供应商和实例设置中指定的连接配置。第一个命中的配置会整份覆盖渠道默认值。没有指定配置时，下列六个 CLI 渠道自动使用各自的默认传输。代理地址独立选择。
 
-身份预设可以直接保存为连接配置的 `emulation`：
+使用预设时，请同时保存 `backend` 和 `emulation`。控制台会自动选择匹配的后端。
 
 ```sh
 curl -s http://127.0.0.1:8787/admin/api/tls-presets -H "Authorization: Bearer $GPROXY_KEY"
@@ -495,7 +495,7 @@ antigravity            kiro / Kiro CLI         copilot / GitHub Copilot CLI
 
 列表中还包含模拟库自带的每个浏览器和 HTTP 客户端指纹（Chrome、Edge、Firefox、Safari、Opera、OkHttp），id 形如 `wreq:{profile}`。
 
-只有 `wreq` 传输会呈现模拟指纹。模拟 CLI 的渠道会提供自己的默认连接配置；凭证或供应商上显式指定的配置仍然优先。
+Claude Code、Antigravity 和 Gemini CLI 使用 wreq。Kiro 和 Copilot 使用 reqwest 与 rustls。Codex 的 HTTP 走 `reqwest_native`，WebSocket 走 rustls。实际握手可能随操作系统和 TLS 库版本变化。已保存的连接配置保持原样。WebAssembly 环境由宿主控制 TLS。
 
 ## 测试供应商
 
