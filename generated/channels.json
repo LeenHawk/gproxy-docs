@@ -113,6 +113,13 @@
             "required": false
           },
           {
+            "description": "Declare the CLI manage_task tool for custom agents and hide calls to it (default on). A client-supplied manage_task is passed through.",
+            "kind": "bool",
+            "name": "inject_manage_task",
+            "placeholder": null,
+            "required": false
+          },
+          {
             "description": "Deliver the reply through a function call when a client embeds a magic tool delivery string in a Gemini generateContent body, and wrap the text between the wrap strings into the function's description. The strings are stripped either way.",
             "kind": "bool",
             "name": "enable_gemini_magic_tool_delivery",

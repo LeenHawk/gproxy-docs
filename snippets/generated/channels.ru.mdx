@@ -52,6 +52,7 @@ GPROXY 4.4.1. [Скачать JSON](/generated/channels.json).
 | `token_url` | Строка | Нет | Google OAuth token endpoint used by the code exchange and by refresh. | `https://oauth2.googleapis.com/token` |
 | `headers` | HTTP-заголовки | Нет | Static headers added to every Code Assist request. | — |
 | `agent_kind` | Строка | Нет | CLI agent to present as: custom_agent (default; the client's system prompt in &lt;System Prompt&gt; tags, no Antigravity identity) or antigravity (the built-in agent with Antigravity's identity block). User turns get &lt;USER_REQUEST&gt; tags either way. | — |
+| `inject_manage_task` | Логическое значение | Нет | Declare the CLI manage_task tool for custom agents and hide calls to it (default on). A client-supplied manage_task is passed through. | — |
 | `enable_gemini_magic_tool_delivery` | Логическое значение | Нет | Deliver the reply through a function call when a client embeds a magic tool delivery string in a Gemini generateContent body, and wrap the text between the wrap strings into the function's description. The strings are stripped either way. | — |
 | `forward_thinking` | Логическое значение | Нет | Forward thinking blocks from request history. Defaults to true; disabling removes reasoning content and signatures without disabling model thinking. | — |
 | `credential_strategy` | Строка | Нет | How the host picks among this provider's credentials. | — |

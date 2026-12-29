@@ -7963,7 +7963,7 @@
         "description": "A reusable HTTP transport configuration, independent of outbound proxy selection.",
         "properties": {
           "backend": {
-            "description": "`reqwest`, `wreq` or `reqwest_native`.",
+            "description": "Native HTTP transport. Legacy backend names resolve to `wreq`.",
             "type": "string"
           },
           "brotli": {
@@ -7982,7 +7982,7 @@
             "type": "boolean"
           },
           "emulation": {
-            "description": "A `gproxy-client` emulation object, or null. wreq applies the full identity; other clients apply supported custom fields."
+            "description": "A `gproxy-client` emulation object, or null."
           },
           "gzip": {
             "type": "boolean"
@@ -44532,7 +44532,7 @@
         "description": "A reusable HTTP transport configuration, independent of outbound proxy selection.",
         "properties": {
           "backend": {
-            "description": "`reqwest`, `wreq` or `reqwest_native`.",
+            "description": "Native HTTP transport. Legacy backend names resolve to `wreq`.",
             "type": "string"
           },
           "brotli": {
@@ -44551,7 +44551,7 @@
             "type": "boolean"
           },
           "emulation": {
-            "description": "A `gproxy-client` emulation object, or null. wreq applies the full identity; other clients apply supported custom fields."
+            "description": "A `gproxy-client` emulation object, or null."
           },
           "gzip": {
             "type": "boolean"
@@ -77680,11 +77680,12 @@
         "type": "object"
       },
       "Output_TlsPresetDto": {
-        "description": "One client identity, ready to be stored as a connection profile's\n`emulation`. The object is a `gproxy_client::EmulationConfig`, so a caller\ncopies it across unchanged rather than translating anything.",
+        "description": "Copy both `backend` and `emulation` into a connection profile. The\nemulation object uses the gproxy_client::EmulationConfig wire format.",
         "properties": {
-          "emulation": {
-            "description": "Only meaningful with the `wreq` backend; the others reject an emulation."
+          "backend": {
+            "type": "string"
           },
+          "emulation": true,
           "id": {
             "type": "string"
           },
@@ -77695,6 +77696,7 @@
         "required": [
           "id",
           "label",
+          "backend",
           "emulation"
         ],
         "type": "object"
