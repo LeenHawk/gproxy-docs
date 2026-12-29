@@ -863,8 +863,7 @@ with a reason.
 
 The gateway checks the credential, provider and instance settings in that
 order for a connection profile. The first selection replaces the channel
-default in full. Without a selection, six CLI channels use the transports
-below. Proxy selection is independent.
+default in full. Without a selection, the channel chooses its default transport. Proxy selection is independent.
 
 Copy both `backend` and `emulation` from a preset. The console selects the
 matching backend automatically.
@@ -873,18 +872,30 @@ matching backend automatically.
 curl -s http://127.0.0.1:8787/admin/api/tls-presets -H "Authorization: Bearer $GPROXY_KEY"
 ```
 
-Six presets reproduce vendor CLIs:
+The CLI presets below share settings where the captured handshakes agree.
+Kimi applies its CLI preset only to subscription credentials. Google AI Plan
+uses `droid` for OpenCode and `commandcode` for OpenClaw. Other user agents
+use the default transport.
 
 ```text
-claude / Claude CLI    codex / Codex CLI       gemini / Gemini CLI
-antigravity            kiro / Kiro CLI         copilot / GitHub Copilot CLI
+claude       Claude Code
+codex        Codex CLI
+gemini       Gemini CLI / WorkBuddy
+antigravity  Antigravity CLI
+kiro         Kiro CLI
+copilot      GitHub Copilot CLI
+droid        Factory Droid / OpenCode Zen / OpenCode Go
+cline        Cline CLI
+devin        Devin CLI / Grok Build
+commandcode  Command Code / OpenClaw
+kimi         Kimi Code CLI
 ```
 
 The list also contains one `wreq:{profile}` preset for each browser and HTTP
 client profile the emulation library ships (Chrome, Edge, Firefox, Safari,
 Opera, OkHttp).
 
-Native connections use wreq for all six CLI profiles. Existing `reqwest`
+Native connections use wreq. Existing `reqwest`
 and `reqwest_native` selections resolve to wreq. TLS fingerprints can differ
 from the official clients. WebAssembly delegates TLS to the host.
 

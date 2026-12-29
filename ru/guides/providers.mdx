@@ -713,7 +713,7 @@ curl -s http://127.0.0.1:8787/admin/api/credentials/{id}/limits -H "Authorizatio
 
 ## Профили подключения
 
-Шлюз ищет профиль сначала в учётных данных, затем у провайдера и в настройках экземпляра. Первый найденный профиль полностью заменяет настройки канала. Без явного выбора шесть каналов CLI используют указанные ниже транспорты. Прокси выбирается отдельно.
+Шлюз ищет профиль сначала в учётных данных, затем у провайдера и в настройках экземпляра. Первый найденный профиль полностью заменяет настройки канала. Без явного выбора канал использует свой транспорт по умолчанию. Прокси выбирается отдельно.
 
 Сохраняйте оба поля пресета, `backend` и `emulation`. Консоль выбирает подходящий бэкенд автоматически.
 
@@ -721,16 +721,25 @@ curl -s http://127.0.0.1:8787/admin/api/credentials/{id}/limits -H "Authorizatio
 curl -s http://127.0.0.1:8787/admin/api/tls-presets -H "Authorization: Bearer $GPROXY_KEY"
 ```
 
-Шесть пресетов воспроизводят CLI поставщиков:
+Клиенты с одинаковыми параметрами рукопожатия используют общий пресет. Kimi применяет пресет CLI только для подписки. Для Google AI Plan клиент OpenCode использует `droid`, OpenClaw — `commandcode`, а остальные клиенты используют транспорт по умолчанию.
 
 ```text
-claude / Claude CLI    codex / Codex CLI       gemini / Gemini CLI
-antigravity            kiro / Kiro CLI         copilot / GitHub Copilot CLI
+claude       Claude Code
+codex        Codex CLI
+gemini       Gemini CLI / WorkBuddy
+antigravity  Antigravity CLI
+kiro         Kiro CLI
+copilot      GitHub Copilot CLI
+droid        Factory Droid / OpenCode Zen / OpenCode Go
+cline        Cline CLI
+devin        Devin CLI / Grok Build
+commandcode  Command Code / OpenClaw
+kimi         Kimi Code CLI
 ```
 
 Кроме того, список содержит по одному пресету `wreq:{profile}` для каждого профиля браузера и HTTP-клиента, поставляемого библиотекой эмуляции (Chrome, Edge, Firefox, Safari, Opera, OkHttp).
 
-Все шесть профилей CLI используют wreq. Прежние значения `reqwest` и `reqwest_native` также выбирают wreq. Отпечатки TLS могут отличаться от официальных клиентов. В WebAssembly за TLS отвечает хост.
+Все профили CLI используют wreq. Прежние значения `reqwest` и `reqwest_native` также выбирают wreq. Отпечатки TLS могут отличаться от официальных клиентов. В WebAssembly за TLS отвечает хост.
 
 <a id="testing-a-provider"></a>
 

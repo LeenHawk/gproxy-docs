@@ -478,7 +478,7 @@ curl -s http://127.0.0.1:8787/admin/api/credentials/{id}/limits -H "Authorizatio
 
 ## 連線設定
 
-閘道依序查找憑證、供應商與執行個體設定中指定的連線設定。第一個符合的設定會整份覆蓋渠道預設值。未指定時，下列六個 CLI 渠道自動使用各自的預設傳輸。代理位址獨立選擇。
+閘道依序查找憑證、供應商與執行個體設定中指定的連線設定。第一個符合的設定會整份覆蓋渠道預設值。未指定時，渠道自動選擇預設傳輸。代理位址獨立選擇。
 
 使用預設集時，請同時儲存 `backend` 與 `emulation`。控制台會自動選擇相符的後端。
 
@@ -486,16 +486,25 @@ curl -s http://127.0.0.1:8787/admin/api/credentials/{id}/limits -H "Authorizatio
 curl -s http://127.0.0.1:8787/admin/api/tls-presets -H "Authorization: Bearer $GPROXY_KEY"
 ```
 
-其中六個預設集模擬廠商 CLI：
+以下用戶端在交握特徵相同時共用預設集。Kimi 僅對訂閱憑證套用 CLI 預設集。Google AI Plan 依用戶端身分選擇預設集，OpenCode 使用 `droid`，OpenClaw 使用 `commandcode`，其他身分使用通用傳輸。
 
 ```text
-claude / Claude CLI    codex / Codex CLI       gemini / Gemini CLI
-antigravity            kiro / Kiro CLI         copilot / GitHub Copilot CLI
+claude       Claude Code
+codex        Codex CLI
+gemini       Gemini CLI / WorkBuddy
+antigravity  Antigravity CLI
+kiro         Kiro CLI
+copilot      GitHub Copilot CLI
+droid        Factory Droid / OpenCode Zen / OpenCode Go
+cline        Cline CLI
+devin        Devin CLI / Grok Build
+commandcode  Command Code / OpenClaw
+kimi         Kimi Code CLI
 ```
 
 列表中還包含模擬函式庫自帶的每個瀏覽器和 HTTP 用戶端指紋（Chrome、Edge、Firefox、Safari、Opera、OkHttp），id 形如 `wreq:{profile}`。
 
-原生連線統一使用 wreq，六個 CLI 渠道各自選擇 TLS 參數。舊設定中的 `reqwest` 和 `reqwest_native` 均對應到 wreq。交握指紋可能與官方用戶端有差異。WebAssembly 由宿主控制 TLS。
+原生連線統一使用 wreq。舊設定中的 `reqwest` 和 `reqwest_native` 均對應到 wreq。交握指紋可能與官方用戶端有差異。WebAssembly 由宿主控制 TLS。
 
 ## 測試供應商
 
