@@ -448,12 +448,11 @@ what it reads to tell them apart.
 
 ### Antigravity identity
 
-The `antigravity` channel always presents as the Antigravity hub (the
-`antigravity --hub` process the IDE runs): the hub's user agent, `userAgent`,
-`requestId`, `labels` and `sessionId`.
+The `antigravity` channel uses the Antigravity CLI consumer OAuth identity.
+It sends the CLI user agent, `userAgent`, `requestId`, `labels` and `sessionId`.
 
-`agent_kind` selects which of the hub's agents a generation request presents
-as. A `requestType` the client already put in the envelope is kept.
+`agent_kind` selects the CLI agent for generation. A client-supplied
+`requestType` takes precedence.
 
 - `custom_agent` (default): A Markdown custom agent whose frontmatter sets
   `excludeDefaultComponents: true`. `requestType` is `custom_agent`, and the
@@ -461,19 +460,25 @@ as. A `requestType` the client already put in the envelope is kept.
   `<System Prompt>` tags, with no Antigravity identity. The CLI imports Claude
   Code subagents the same way, keeping the body as the prompt, so any
   client's prompt fits this shape.
-- `antigravity`: The built-in agent. `requestType` is `agent`, and the hub's
+- `antigravity`: The built-in agent. `requestType` is `agent`, and the CLI's
   identity block,
   `<identity>You are Antigravity, a powerful agentic AI coding assistant …</identity>`,
   opens the system instruction, as CLI 1.5.20 renders its
   `antigravity_identity` template. It is not added when the system
   instruction already carries that identity.
 
-Either way, turns the user typed are enclosed in `<USER_REQUEST>` tags;
-tool-result turns and text that already carries the tags are left alone. The
-hub's `<ADDITIONAL_METADATA>` local time is not added. These shapes come from
-an offline capture of CLI 1.5.20 (2026-12-01).
+User text is enclosed in `<USER_REQUEST>` tags. Tool results and already
+tagged text are left alone. For custom agents the gateway adds the current
+UTC time in `<ADDITIONAL_METADATA>` to the latest user message.
 
-The body is also spelled the way the hub spells it, without changing what it
+`inject_manage_task` defaults to `true` for `custom_agent`. The gateway
+declares the CLI's `manage_task` function and removes calls to it from
+streaming and buffered replies without executing them. If the model only
+calls that function, the reply has no visible content. Set the option to
+`false` to disable both behaviors. Client declarations of the same name
+pass through. Built-in tools incompatible with functions skip injection.
+
+The body is also spelled the way the CLI spells it, without changing what it
 asks:
 
 - Claude Code's `x-anthropic-billing-header:` line is removed from the system
@@ -856,31 +861,43 @@ with a reason.
 
 ## Connection profiles
 
-A connection profile is the outbound stack a call uses: the proxy, and the TLS
-and HTTP/2 identity it presents. The profile is chosen from the credential
-first, then the provider, then the channel's own default, then the instance
-default.
+The gateway checks the credential, provider and instance settings in that
+order for a connection profile. The first selection replaces the channel
+default in full. Without a selection, the channel chooses its default transport. Proxy selection is independent.
 
-The identity presets can be stored as a profile's `emulation`:
+Copy both `backend` and `emulation` from a preset. The console selects the
+matching backend automatically.
 
 ```sh
 curl -s http://127.0.0.1:8787/admin/api/tls-presets -H "Authorization: Bearer $GPROXY_KEY"
 ```
 
-Six presets reproduce vendor CLIs:
+The CLI presets below share settings where the captured handshakes agree.
+Kimi applies its CLI preset only to subscription credentials. Google AI Plan
+uses `droid` for OpenCode and `commandcode` for OpenClaw. Other user agents
+use the default transport.
 
 ```text
-claude / Claude CLI    codex / Codex CLI       gemini / Gemini CLI
-antigravity            kiro / Kiro CLI         copilot / GitHub Copilot CLI
+claude       Claude Code
+codex        Codex CLI
+gemini       Gemini CLI / WorkBuddy
+antigravity  Antigravity CLI
+kiro         Kiro CLI
+copilot      GitHub Copilot CLI
+droid        Factory Droid / OpenCode Zen / OpenCode Go
+cline        Cline CLI
+devin        Devin CLI / Grok Build
+commandcode  Command Code / OpenClaw
+kimi         Kimi Code CLI
 ```
 
 The list also contains one `wreq:{profile}` preset for each browser and HTTP
 client profile the emulation library ships (Chrome, Edge, Firefox, Safari,
 Opera, OkHttp).
 
-Only the `wreq` transport presents an emulated identity. A channel that
-impersonates a CLI supplies its own default profile; an explicit profile on
-the credential or the provider still takes precedence.
+Native connections use wreq. Existing `reqwest`
+and `reqwest_native` selections resolve to wreq. TLS fingerprints can differ
+from the official clients. WebAssembly delegates TLS to the host.
 
 ## Testing a provider
 
