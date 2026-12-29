@@ -884,11 +884,9 @@ The list also contains one `wreq:{profile}` preset for each browser and HTTP
 client profile the emulation library ships (Chrome, Edge, Firefox, Safari,
 Opera, OkHttp).
 
-Claude Code, Antigravity and Gemini CLI use wreq. Kiro and Copilot use
-reqwest with rustls. Codex uses reqwest_native for HTTP and rustls for
-WebSockets. The handshake can vary with the OS and TLS library version.
-Existing saved profiles keep their settings. On WebAssembly the host
-controls TLS.
+Native connections use wreq for all six CLI profiles. Existing `reqwest`
+and `reqwest_native` selections resolve to wreq. TLS fingerprints can differ
+from the official clients. WebAssembly delegates TLS to the host.
 
 ## Testing a provider
 

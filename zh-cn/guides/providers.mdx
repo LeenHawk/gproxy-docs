@@ -495,7 +495,7 @@ antigravity            kiro / Kiro CLI         copilot / GitHub Copilot CLI
 
 列表中还包含模拟库自带的每个浏览器和 HTTP 客户端指纹（Chrome、Edge、Firefox、Safari、Opera、OkHttp），id 形如 `wreq:{profile}`。
 
-Claude Code、Antigravity 和 Gemini CLI 使用 wreq。Kiro 和 Copilot 使用 reqwest 与 rustls。Codex 的 HTTP 走 `reqwest_native`，WebSocket 走 rustls。实际握手可能随操作系统和 TLS 库版本变化。已保存的连接配置保持原样。WebAssembly 环境由宿主控制 TLS。
+原生连接统一使用 wreq，六个 CLI 渠道各自选择 TLS 参数。旧配置中的 `reqwest` 和 `reqwest_native` 均映射到 wreq。握手指纹可能与官方客户端有差异。WebAssembly 由宿主控制 TLS。
 
 ## 测试供应商
 

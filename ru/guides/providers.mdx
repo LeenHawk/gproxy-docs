@@ -730,7 +730,7 @@ antigravity            kiro / Kiro CLI         copilot / GitHub Copilot CLI
 
 Кроме того, список содержит по одному пресету `wreq:{profile}` для каждого профиля браузера и HTTP-клиента, поставляемого библиотекой эмуляции (Chrome, Edge, Firefox, Safari, Opera, OkHttp).
 
-Claude Code, Antigravity и Gemini CLI используют wreq. Kiro и Copilot используют reqwest с rustls. В Codex для HTTP используется `reqwest_native`, для WebSocket — rustls. Рукопожатие зависит от ОС и версии библиотеки TLS. Сохранённые профили остаются без изменений. В WebAssembly за TLS отвечает хост.
+Все шесть профилей CLI используют wreq. Прежние значения `reqwest` и `reqwest_native` также выбирают wreq. Отпечатки TLS могут отличаться от официальных клиентов. В WebAssembly за TLS отвечает хост.
 
 <a id="testing-a-provider"></a>
 
