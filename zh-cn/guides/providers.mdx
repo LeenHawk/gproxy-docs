@@ -258,16 +258,18 @@ curl -s -X POST http://127.0.0.1:8787/admin/api/providers \
 
 ### Antigravity 身份
 
-`antigravity` 渠道总是以 Antigravity hub（IDE 运行的 `antigravity --hub`）的身份发出请求：hub 的 User-Agent、`userAgent`、`requestId`、`labels` 和 `sessionId`。
+`antigravity` 渠道使用 Antigravity CLI 个人账号的 OAuth 身份，发送 CLI 的 User-Agent、`userAgent`、`requestId`、`labels` 和 `sessionId`。
 
-`agent_kind` 决定生成请求以 hub 的哪种 agent 出现。客户端在信封中自带 `requestType` 时，以客户端的为准。
+`agent_kind` 选择生成请求使用的 CLI agent。客户端在信封中自带 `requestType` 时，以客户端的为准。
 
 - `custom_agent`（默认）：Markdown 自定义 agent，frontmatter 带 `excludeDefaultComponents: true`。`requestType` 为 `custom_agent`，system 指令只包含客户端自己的提示词，用 `<System Prompt>` 标签包起来，不带 Antigravity 身份。CLI 导入 Claude Code 的 subagent 时也是原样保留正文作为提示词，因此任何客户端的提示词都符合这种形态。
-- `antigravity`：内置 agent。`requestType` 为 `agent`，system 指令开头放入 hub 的身份块 `<identity>You are Antigravity, a powerful agentic AI coding assistant …</identity>`，与 CLI 1.5.20 的 `antigravity_identity` 模板一致。system 指令中已有该身份时不再放入。
+- `antigravity`：内置 agent。`requestType` 为 `agent`，system 指令开头放入 CLI 的身份块 `<identity>You are Antigravity, a powerful agentic AI coding assistant …</identity>`，与 CLI 1.5.20 的 `antigravity_identity` 模板一致。system 指令中已有该身份时不再放入。
 
-两种方式下，用户自己输入的回合都用 `<USER_REQUEST>` 标签包起来；工具结果回合和已经带标签的内容不变。hub 附加的 `<ADDITIONAL_METADATA>` 本地时间不会添加。以上形态来自 CLI 1.5.20 的离线抓包（2026-12-01）。
+用户输入的文本用 `<USER_REQUEST>` 标签包起来。工具结果和已经带标签的内容保持原样。自定义 agent 会在最新一条用户消息的 `<ADDITIONAL_METADATA>` 中附上当前 UTC 时间。
 
-请求体还会按 hub 的写法整理，这一步不改变请求内容：
+`custom_agent` 默认开启 `inject_manage_task`。网关会声明 CLI 的 `manage_task` 工具，并从流式和非流式响应中移除该工具的调用，不执行后台任务。如果模型只调用了这个工具，回复就没有可见内容。设为 `false` 可同时关闭注入和过滤。客户端自己声明的同名工具照常透传。使用不能与函数混用的内置工具时，网关会跳过注入。
+
+请求体还会按 CLI 的写法整理，这一步不改变请求内容：
 
 - 删除 system 指令中 Claude Code 的 `x-anthropic-billing-header:` 行。
 - system 指令写作 `systemInstruction`，`role` 为 `user`；多个纯文本 part 用换行合并为一个，空白 part 删除。
