@@ -2480,7 +2480,7 @@
             "required": false
           },
           {
-            "description": "Scope the device login asks for; defaults to the CLI's read:user,read:org,repo,gist,codespace.",
+            "description": "Scope the device login asks for; defaults to the CLI's own.",
             "kind": "string",
             "name": "scope",
             "placeholder": null,

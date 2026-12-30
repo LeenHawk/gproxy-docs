@@ -474,7 +474,7 @@ Login flows: Device code. Manual credential kinds: `oauth`.
 | `github_api_url` | String | No | Where the account is probed (copilot_internal/user); defaults to https://api.github.com. | `https://api.github.com` |
 | `device_authorization_url` | String | No | Where the device login starts; defaults to GitHub's device code endpoint. | `https://github.com/login/device/code` |
 | `token_url` | String | No | Where the device login polls for the GitHub token. | `https://github.com/login/oauth/access_token` |
-| `scope` | String | No | Scope the device login asks for; defaults to the CLI's read:user,read:org,repo,gist,codespace. | — |
+| `scope` | String | No | Scope the device login asks for; defaults to the CLI's own. | — |
 | `headers` | HTTP headers | No | Static headers added to every inference request. | — |
 | `forward_thinking` | Boolean | No | Forward thinking blocks from request history. Defaults to true; disabling removes reasoning content and signatures without disabling model thinking. | — |
 | `credential_strategy` | String | No | How the host picks among this provider's credentials. | — |

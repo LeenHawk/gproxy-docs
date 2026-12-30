@@ -474,7 +474,7 @@ GPROXY 4.4.1. [下载 JSON](/generated/channels.json).
 | `github_api_url` | 字符串 | 否 | Where the account is probed (copilot_internal/user); defaults to https://api.github.com. | `https://api.github.com` |
 | `device_authorization_url` | 字符串 | 否 | Where the device login starts; defaults to GitHub's device code endpoint. | `https://github.com/login/device/code` |
 | `token_url` | 字符串 | 否 | Where the device login polls for the GitHub token. | `https://github.com/login/oauth/access_token` |
-| `scope` | 字符串 | 否 | Scope the device login asks for; defaults to the CLI's read:user,read:org,repo,gist,codespace. | — |
+| `scope` | 字符串 | 否 | Scope the device login asks for; defaults to the CLI's own. | — |
 | `headers` | HTTP 请求头 | 否 | Static headers added to every inference request. | — |
 | `forward_thinking` | 布尔值 | 否 | Forward thinking blocks from request history. Defaults to true; disabling removes reasoning content and signatures without disabling model thinking. | — |
 | `credential_strategy` | 字符串 | 否 | How the host picks among this provider's credentials. | — |
